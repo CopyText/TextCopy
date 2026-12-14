@@ -6,7 +6,7 @@
   <ItemGroup>
     <PackageVersion Include="FodyHelpers" Version="6.9.3" />
     <PackageVersion Include="Fody" Version="6.9.3" />
-    <PackageVersion Include="MarkdownSnippets.MsBuild" Version="30.0.1" />
+    <PackageVersion Include="MarkdownSnippets.MsBuild" Version="31.0.0" />
     <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.1" />
     <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.1" />
