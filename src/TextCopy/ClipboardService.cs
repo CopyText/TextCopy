@@ -9,13 +9,13 @@ namespace TextCopy;
 /// </summary>
 public static partial class ClipboardService
 {
-    static Func<Cancellation, Task<string?>> getAsyncFunc;
+    static Func<Cancel, Task<string?>> getAsyncFunc;
     static Func<string?> getFunc;
 
     /// <summary>
     /// Retrieves text data from the Clipboard.
     /// </summary>
-    public static Task<string?> GetTextAsync(Cancellation cancellation = default)
+    public static Task<string?> GetTextAsync(Cancel cancellation = default)
     {
         return getAsyncFunc(cancellation);
     }
@@ -28,7 +28,7 @@ public static partial class ClipboardService
         return getFunc();
     }
 
-    static Func<string, Cancellation, Task> setAsyncAction;
+    static Func<string, Cancel, Task> setAsyncAction;
     static Action<string> setAction;
 
     static ClipboardService()
@@ -48,7 +48,7 @@ public static partial class ClipboardService
     /// <summary>
     /// Clears the Clipboard and then adds text data to it.
     /// </summary>
-    public static Task SetTextAsync(string text, Cancellation cancellation = default)
+    public static Task SetTextAsync(string text, Cancel cancellation = default)
     {
         return setAsyncAction(text, cancellation);
     }

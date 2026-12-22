@@ -22,21 +22,18 @@ env:
 
 jobs:
   build:
-    # Xamarin targets (monoandroid, xamarin.ios) need the Visual Studio tooling on windows-2022.
-    runs-on: windows-2022
+    runs-on: windows-latest
     timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
+      # global.json picks the SDK that builds. 9.0 is for its runtime, which the net9.0 tests run on.
       - name: Set up .NET
         uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-
-      # The solution has targets only full MSBuild builds.
-      - name: Set up MSBuild
-        uses: microsoft/setup-msbuild@v3
+          dotnet-version: 9.0.x
 
       # Keyed on everything that decides the package graph. restore-keys lets a changed graph start
       # from the previous cache rather than empty.
@@ -54,17 +51,13 @@ jobs:
         shell: bash
         run: echo "VERSION_ARGUMENT=-p:Version=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
 
-      - name: Restore
-        run: msbuild src/TextCopy.slnx /t:restore /p:Configuration=Release -verbosity:quiet
-
+      # Also packs: ProjectDefaults sets GeneratePackageOnBuild and writes to nugets.
       - name: Build
-        run: msbuild src/TextCopy.slnx /t:build /p:Configuration=Release -verbosity:quiet ${{ env.VERSION_ARGUMENT }}
+        run: dotnet build src --configuration Release ${{ env.VERSION_ARGUMENT }}
 
-      - name: Pack
-        run: msbuild src/TextCopy.slnx /t:pack /p:Configuration=Release -verbosity:quiet ${{ env.VERSION_ARGUMENT }}
-
+      # One target framework at a time, since the tests share the machine's clipboard.
       - name: Test
-        run: dotnet test src --configuration Release --no-build --no-restore
+        run: dotnet test src --configuration Release --no-build --no-restore -p:TestTfmsInParallel=false
 
       - name: Upload received on failure
         if: failure()
