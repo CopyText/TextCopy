@@ -1,5 +1,7 @@
 {
-    "msbuild-sdks": {
-        "MSBuild.Sdk.Extras": "3.0.44"
-    }
+  "sdk": {
+    "version": "11.0.101",
+    "allowPrerelease": true,
+    "rollForward": "latestFeature"
+  }
 }

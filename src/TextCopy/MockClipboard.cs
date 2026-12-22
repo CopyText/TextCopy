@@ -4,7 +4,7 @@
 public class MockClipboard : IClipboard
 {
     /// <inheritdoc />
-    public virtual Task<string?> GetTextAsync(Cancellation cancellation = default)
+    public virtual Task<string?> GetTextAsync(Cancel cancellation = default)
     {
         return Task.FromResult<string?>(null);
     }
@@ -16,7 +16,7 @@ public class MockClipboard : IClipboard
     }
 
     /// <inheritdoc />
-    public virtual Task SetTextAsync(string text, Cancellation cancellation = default)
+    public virtual Task SetTextAsync(string text, Cancel cancellation = default)
     {
         return Task.CompletedTask;
     }
