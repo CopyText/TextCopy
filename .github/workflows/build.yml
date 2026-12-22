@@ -77,6 +77,26 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+  # The build job only covers Windows, so this runs the same tests against the macOS pasteboard.
+  test-macos:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+          dotnet-version: 9.0.x
+
+      - name: Build
+        run: dotnet build src --configuration Release
+
+      - name: Test
+        run: dotnet test src/Tests --configuration Release --framework net9.0 --no-build --no-restore
+
   # Trusted publishing: no stored API key. nuget.org validates GitHub's OIDC token against the
   # policy naming this repository and this workflow file, and returns a key good for an hour.
   publish:

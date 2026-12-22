@@ -43,7 +43,10 @@ static class OsxClipboard
         {
             str = objc_msgSend(objc_msgSend(nsString, allocRegister), initWithUtf8Register, text);
             objc_msgSend(generalPasteboard, clearContentsRegister);
-            objc_msgSend(generalPasteboard, setStringRegister, str, utfTextType);
+            if (!objc_msgSend_bool(generalPasteboard, setStringRegister, str, utfTextType))
+            {
+                throw new("Could not write text to the macOS pasteboard.");
+            }
         }
         finally
         {
@@ -74,6 +77,11 @@ static class OsxClipboard
 
     [DllImport("/System/Library/Frameworks/AppKit.framework/AppKit")]
     static extern IntPtr objc_msgSend(IntPtr receiver, IntPtr selector, IntPtr arg1, IntPtr arg2);
+
+    // For methods that return an Objective-C BOOL, which is one byte
+    [DllImport("/System/Library/Frameworks/AppKit.framework/AppKit", EntryPoint = "objc_msgSend")]
+    [return: MarshalAs(UnmanagedType.I1)]
+    static extern bool objc_msgSend_bool(IntPtr receiver, IntPtr selector, IntPtr arg1, IntPtr arg2);
 
     [DllImport("/System/Library/Frameworks/AppKit.framework/AppKit")]
     static extern IntPtr sel_registerName(string selectorName);
