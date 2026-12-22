@@ -31,10 +31,8 @@ static class OsxClipboard
         return Marshal.PtrToStringAnsi(charArray);
     }
 
-    public static Task<string?> GetTextAsync(Cancel cancellation)
-    {
-        return Task.FromResult(GetText());
-    }
+    public static Task<string?> GetTextAsync(Cancel cancellation) =>
+        Task.FromResult(GetText());
 
     public static void SetText(string text)
     {

@@ -14,20 +14,17 @@ public static class ServiceExtensions
     /// Adds a singleton instance of <see cref="MockClipboard"/> as an
     /// <see cref="IClipboard"/> to <paramref name="services"/>.
     /// </summary>
-    public static void InjectMockClipboard(this IServiceCollection services)
-    {
+    public static void InjectMockClipboard(this IServiceCollection services) =>
         services.AddSingleton<IClipboard>(_ => new MockClipboard());
-    }
 
     /// <summary>
     /// Adds a singleton instance of <see cref="Clipboard"/> as an
     /// <see cref="IClipboard"/> to <paramref name="services"/>.
     /// </summary>
-    public static void InjectClipboard(this IServiceCollection services)
-    {
+    public static void InjectClipboard(this IServiceCollection services) =>
         services.AddSingleton<IClipboard>(provider =>
         {
-#if NET6_0
+#if NET6_0_OR_GREATER
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Create("Browser")))
             {
                 var jsRuntimeType = Type.GetType("Microsoft.JSInterop.IJSRuntime, Microsoft.JSInterop", false);
@@ -48,5 +45,4 @@ public static class ServiceExtensions
 
             return new Clipboard();
         });
-    }
 }
