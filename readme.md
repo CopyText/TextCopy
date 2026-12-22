@@ -167,7 +167,13 @@ Blazor support requires the browser APIs [clipboard.readText](https://caniuse.co
 
 ## Linux
 
-Linux uses [xsel](https://github.com/kfish/xsel) to access the clipboard. As such it needs to be installed and callable.
+Linux uses [xsel](https://github.com/kfish/xsel) to access the clipboard. As such it needs to be installed and callable. For example, on Debian or Ubuntu:
+
+```
+sudo apt-get install xsel
+```
+
+xsel also needs a running X server. Containers and build agents usually do not have one, in which case it fails with `Can't open display`.
 
 
 ## Icon

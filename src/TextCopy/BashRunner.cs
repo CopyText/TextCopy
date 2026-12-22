@@ -36,6 +36,16 @@ Error: {errorBuilder}";
             return outputBuilder.ToString();
         }
 
+        // 127 is how bash reports that a command does not exist
+        if (process.ExitCode == 127 &&
+            commandLine.Contains("xsel"))
+        {
+            throw new($@"xsel was not found. TextCopy uses it to access the clipboard on Linux, so it needs to be installed. For example: sudo apt-get install xsel
+See https://github.com/CopyText/TextCopy#linux
+Command line: bash {arguments}.
+Error: {errorBuilder}");
+        }
+
         var error = $@"Could not execute process. Command line: bash {arguments}.
 Output: {outputBuilder}
 Error: {errorBuilder}";

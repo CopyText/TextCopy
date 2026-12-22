@@ -127,3 +127,27 @@ jobs:
           --api-key ${{ steps.login.outputs.NUGET_API_KEY }}
           --source https://api.nuget.org/v3/index.json
           --skip-duplicate
+
+  # The build job only covers Windows, so this runs the same tests against xsel. It needs an X
+  # server, which xvfb provides.
+  test-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+          dotnet-version: 9.0.x
+
+      - name: Install xsel and xvfb
+        run: sudo apt-get update && sudo apt-get install --yes xsel xvfb
+
+      - name: Build
+        run: dotnet build src --configuration Release
+
+      - name: Test
+        run: xvfb-run dotnet test src/Tests --configuration Release --framework net9.0 --no-build --no-restore
