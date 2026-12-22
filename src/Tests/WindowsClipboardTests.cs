@@ -1,0 +1,82 @@
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+using TextCopy;
+
+[Platform("Win")]
+public class WindowsClipboardTests
+{
+    // Adobe Acrobat puts one byte more than the null terminated text on the clipboard
+    [Test]
+    public async Task OddNumberOfBytes()
+    {
+        var bytes = Encoding.Unicode.GetBytes("Foo\0")
+            .Append((byte) 0)
+            .ToArray();
+        SetUnicodeTextBytes(bytes);
+
+        Assert.AreEqual("Foo", ClipboardService.GetText());
+        Assert.AreEqual("Foo", await ClipboardService.GetTextAsync());
+    }
+
+    [Test]
+    public void TextAfterNullIsKept()
+    {
+        ClipboardService.SetText("Foo\0Bar");
+
+        Assert.AreEqual("Foo\0Bar", ClipboardService.GetText());
+    }
+
+    static void SetUnicodeTextBytes(byte[] bytes)
+    {
+        ThrowIfFalse(OpenClipboard(IntPtr.Zero));
+        try
+        {
+            ThrowIfFalse(EmptyClipboard());
+
+            // The clipboard takes ownership of the memory, so it is not freed here
+            var handle = GlobalAlloc(moveable, (UIntPtr) bytes.Length);
+            var pointer = GlobalLock(handle);
+            ThrowIfFalse(pointer != IntPtr.Zero);
+            Marshal.Copy(bytes, 0, pointer, bytes.Length);
+            GlobalUnlock(handle);
+
+            ThrowIfFalse(SetClipboardData(unicodeText, handle) != IntPtr.Zero);
+        }
+        finally
+        {
+            CloseClipboard();
+        }
+    }
+
+    static void ThrowIfFalse(bool result)
+    {
+        if (!result)
+        {
+            throw new Win32Exception(Marshal.GetLastWin32Error());
+        }
+    }
+
+    const uint moveable = 2;
+    const uint unicodeText = 13;
+
+    [DllImport("user32.dll", SetLastError = true)]
+    static extern bool OpenClipboard(IntPtr newOwner);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    static extern bool EmptyClipboard();
+
+    [DllImport("user32.dll", SetLastError = true)]
+    static extern IntPtr SetClipboardData(uint format, IntPtr data);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    static extern bool CloseClipboard();
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern IntPtr GlobalAlloc(uint flags, UIntPtr bytes);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern IntPtr GlobalLock(IntPtr handle);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern bool GlobalUnlock(IntPtr handle);
+}

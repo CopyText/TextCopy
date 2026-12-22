@@ -149,7 +149,10 @@ static class WindowsClipboard
 
             Marshal.Copy(pointer, buff, 0, size);
 
-            return Encoding.Unicode.GetString(buff).TrimEnd('\0');
+            // Some apps, for example Adobe Acrobat, supply an odd number of bytes. The last one is half a
+            // char, so it would decode to U+FFFD and stop TrimEnd from removing the null terminator.
+            var evenSize = size - size % 2;
+            return Encoding.Unicode.GetString(buff, 0, evenSize).TrimEnd('\0');
         }
         finally
         {
