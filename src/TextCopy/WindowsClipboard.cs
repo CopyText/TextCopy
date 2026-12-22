@@ -167,10 +167,8 @@ static class WindowsClipboard
 
     const uint cfUnicodeText = 13;
 
-    static void ThrowWin32()
-    {
+    static void ThrowWin32() =>
         throw new Win32Exception(Marshal.GetLastWin32Error());
-    }
 
     [DllImport("User32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]

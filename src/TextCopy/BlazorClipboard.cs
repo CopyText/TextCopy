@@ -1,4 +1,4 @@
-﻿#if NET6_0
+﻿#if NET6_0_OR_GREATER
 
 namespace TextCopy;
 
@@ -40,10 +40,8 @@ public class BlazorClipboard :
     }
 
     /// <inheritdoc />
-    public virtual string? GetText()
-    {
-        return GetTextAsync().GetAwaiter().GetResult();
-    }
+    public virtual string? GetText() =>
+        GetTextAsync().GetAwaiter().GetResult();
 
     /// <inheritdoc />
     public virtual async Task SetTextAsync(string text, Cancel cancellation = default)
@@ -53,9 +51,7 @@ public class BlazorClipboard :
     }
 
     /// <inheritdoc />
-    public virtual void SetText(string text)
-    {
+    public virtual void SetText(string text) =>
         SetTextAsync(text).GetAwaiter().GetResult();
-    }
 }
 #endif

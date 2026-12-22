@@ -5,26 +5,18 @@ public class Clipboard :
     IClipboard
 {
     /// <inheritdoc />
-    public virtual Task<string?> GetTextAsync(Cancel cancellation = default)
-    {
-        return ClipboardService.GetTextAsync(cancellation);
-    }
+    public virtual Task<string?> GetTextAsync(Cancel cancellation = default) =>
+        ClipboardService.GetTextAsync(cancellation);
 
     /// <inheritdoc />
-    public virtual string? GetText()
-    {
-        return ClipboardService.GetText();
-    }
+    public virtual string? GetText() =>
+        ClipboardService.GetText();
 
     /// <inheritdoc />
-    public virtual Task SetTextAsync(string text, Cancel cancellation = default)
-    {
-        return ClipboardService.SetTextAsync(text, cancellation);
-    }
+    public virtual Task SetTextAsync(string text, Cancel cancellation = default) =>
+        ClipboardService.SetTextAsync(text, cancellation);
 
     /// <inheritdoc />
-    public virtual void SetText(string text)
-    {
+    public virtual void SetText(string text) =>
         ClipboardService.SetText(text);
-    }
 }

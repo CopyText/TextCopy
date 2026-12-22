@@ -4,10 +4,8 @@ static class LinuxClipboard
 {
     static bool isWsl;
 
-    static LinuxClipboard()
-    {
+    static LinuxClipboard() =>
         isWsl = Environment.GetEnvironmentVariable("WSL_DISTRO_NAME") != null;
-    }
 
     public static Task SetTextAsync(string text, Cancel cancellation)
     {
@@ -37,10 +35,8 @@ static class LinuxClipboard
         }
     }
 
-    public static Task<string?> GetTextAsync(Cancel cancellation)
-    {
-        return Task.FromResult<string?>(GetText());
-    }
+    public static Task<string?> GetTextAsync(Cancel cancellation) =>
+        Task.FromResult<string?>(GetText());
 
     public static string GetText()
     {

@@ -15,25 +15,21 @@ public static partial class ClipboardService
     /// <summary>
     /// Retrieves text data from the Clipboard.
     /// </summary>
-    public static Task<string?> GetTextAsync(Cancel cancellation = default)
-    {
-        return getAsyncFunc(cancellation);
-    }
+    public static Task<string?> GetTextAsync(Cancel cancellation = default) =>
+        getAsyncFunc(cancellation);
 
     /// <summary>
     /// Retrieves text data from the Clipboard.
     /// </summary>
-    public static string? GetText()
-    {
-        return getFunc();
-    }
+    public static string? GetText() =>
+        getFunc();
 
     static Func<string, Cancel, Task> setAsyncAction;
     static Action<string> setAction;
 
     static ClipboardService()
     {
-#if NET6_0
+#if NET6_0_OR_GREATER
         if (RuntimeInformation.IsOSPlatform(OSPlatform.Create("Browser")))
         {
             throw new($"The static class ClipboardService is not supported on Blazor. Instead inject an {nameof(IClipboard)} using {nameof(ServiceExtensions)}{nameof(ServiceExtensions.InjectClipboard)}.");
@@ -48,16 +44,12 @@ public static partial class ClipboardService
     /// <summary>
     /// Clears the Clipboard and then adds text data to it.
     /// </summary>
-    public static Task SetTextAsync(string text, Cancel cancellation = default)
-    {
-        return setAsyncAction(text, cancellation);
-    }
+    public static Task SetTextAsync(string text, Cancel cancellation = default) =>
+        setAsyncAction(text, cancellation);
 
     /// <summary>
     /// Clears the Clipboard and then adds text data to it.
     /// </summary>
-    public static void SetText(string text)
-    {
+    public static void SetText(string text) =>
         setAction(text);
-    }
 }
