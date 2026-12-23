@@ -162,6 +162,8 @@ public partial class IndexModel :
 <sup><a href='/src/BlazorSample/Pages/IndexModel.cs#L9-L24' title='Snippet source file'>snippet source</a> | <a href='#snippet-Inject' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
+Use the async methods. The browser clipboard is asynchronous, so `GetText` and `SetText` throw a `NotSupportedException`.
+
 Blazor support requires the browser APIs [clipboard.readText](https://caniuse.com/#feat=mdn-api_clipboard_readtext) and [clipboard.writeText](https://caniuse.com/#feat=mdn-api_clipboard_writetext).
 
 Browsers only expose those APIs in a [secure context](https://developer.mozilla.org/en-US/docs/Web/Security/Secure_Contexts), so the app must be served over HTTPS. `localhost` also counts as secure, so an app that is published to a plain HTTP site can fail with a `JSException` even though it works in development.
