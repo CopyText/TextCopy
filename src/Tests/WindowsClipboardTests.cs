@@ -25,6 +25,22 @@ public class WindowsClipboardTests
         Assert.AreEqual("Foo\0Bar", ClipboardService.GetText());
     }
 
+    [Test]
+    public void LoneSurrogateIsKept()
+    {
+        ClipboardService.SetText("Foo\uD83CBar");
+
+        Assert.AreEqual("Foo\uD83CBar", ClipboardService.GetText());
+    }
+
+    [Test]
+    public void OnlyNulls()
+    {
+        SetUnicodeTextBytes(new byte[8]);
+
+        Assert.AreEqual("", ClipboardService.GetText());
+    }
+
     static void SetUnicodeTextBytes(byte[] bytes)
     {
         ThrowIfFalse(OpenClipboard(IntPtr.Zero));

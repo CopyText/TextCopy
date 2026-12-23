@@ -23,29 +23,8 @@ static class WindowsClipboard
         IntPtr hGlobal = default;
         try
         {
-            var bytes = (text.Length + 1) * 2;
-            hGlobal = Marshal.AllocHGlobal(bytes);
-
-            if (hGlobal == default)
-            {
-                ThrowWin32();
-            }
-
-            var target = GlobalLock(hGlobal);
-
-            if (target == default)
-            {
-                ThrowWin32();
-            }
-
-            try
-            {
-                Marshal.Copy(text.ToCharArray(), 0, target, text.Length);
-            }
-            finally
-            {
-                GlobalUnlock(target);
-            }
+            // Includes the null terminator
+            hGlobal = Marshal.StringToHGlobalUni(text);
 
             if (SetClipboardData(cfUnicodeText, hGlobal) == default)
             {
@@ -144,15 +123,18 @@ static class WindowsClipboard
                 return null;
             }
 
-            var size = GlobalSize(handle);
-            var buff = new byte[size];
-
-            Marshal.Copy(pointer, buff, 0, size);
-
             // Some apps, for example Adobe Acrobat, supply an odd number of bytes. The last one is half a
-            // char, so it would decode to U+FFFD and stop TrimEnd from removing the null terminator.
-            var evenSize = size - size % 2;
-            return Encoding.Unicode.GetString(buff, 0, evenSize).TrimEnd('\0');
+            // char, so the division drops it.
+            var length = GlobalSize(handle) / 2;
+
+            // Trim the null terminator before creating the string, so that the text is only copied once
+            while (length > 0 &&
+                   Marshal.ReadInt16(pointer, (length - 1) * 2) == 0)
+            {
+                length--;
+            }
+
+            return Marshal.PtrToStringUni(pointer, length);
         }
         finally
         {
