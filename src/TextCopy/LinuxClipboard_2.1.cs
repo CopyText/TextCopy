@@ -27,7 +27,7 @@ static class LinuxClipboard
 
             if (isWsl)
             {
-                BashRunner.Run($"clip.exe < {BashRunner.Quote(tempFileName)}");
+                BashRunner.Run($"{WslCommands.Write} < {BashRunner.Quote(tempFileName)}");
             }
             else
             {
@@ -48,7 +48,7 @@ static class LinuxClipboard
 
             if (isWsl)
             {
-                await BashRunner.RunAsync($"clip.exe < {BashRunner.Quote(tempFileName)}", cancellation);
+                await BashRunner.RunAsync($"{WslCommands.Write} < {BashRunner.Quote(tempFileName)}", cancellation);
             }
             else
             {
@@ -93,7 +93,7 @@ static class LinuxClipboard
     {
         if (isWsl)
         {
-            BashRunner.Run($"powershell.exe -NoProfile Get-Clipboard  > {BashRunner.Quote(tempFileName)}");
+            BashRunner.Run($"{WslCommands.Read} > {BashRunner.Quote(tempFileName)}");
         }
         else
         {
@@ -105,7 +105,7 @@ static class LinuxClipboard
     {
         if (isWsl)
         {
-            await BashRunner.RunAsync($"powershell.exe -NoProfile Get-Clipboard  > {BashRunner.Quote(tempFileName)}", cancellation);
+            await BashRunner.RunAsync($"{WslCommands.Read} > {BashRunner.Quote(tempFileName)}", cancellation);
         }
         else
         {
