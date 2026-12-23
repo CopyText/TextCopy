@@ -1,4 +1,4 @@
-﻿#if NET6_0
+﻿#if NET6_0_OR_GREATER
 
 namespace TextCopy;
 
@@ -33,29 +33,25 @@ public class BlazorClipboard :
     }
 
     /// <inheritdoc />
-    public virtual async Task<string?> GetTextAsync(Cancellation cancellation = default)
+    public virtual async Task<string?> GetTextAsync(Cancel cancellation = default)
     {
         var parameters = new object[] {"navigator.clipboard.readText", Array.Empty<object>()};
         return await (ValueTask<string>) invokeAsync.Invoke(jsRuntime, parameters)!;
     }
 
     /// <inheritdoc />
-    public virtual string? GetText()
-    {
-        return GetTextAsync().GetAwaiter().GetResult();
-    }
+    public virtual string? GetText() =>
+        GetTextAsync().GetAwaiter().GetResult();
 
     /// <inheritdoc />
-    public virtual async Task SetTextAsync(string text, Cancellation cancellation = default)
+    public virtual async Task SetTextAsync(string text, Cancel cancellation = default)
     {
         var parameters = new object[] {"navigator.clipboard.writeText", new object[] {text}};
         await (ValueTask<string>) invokeAsync.Invoke(jsRuntime, parameters)!;
     }
 
     /// <inheritdoc />
-    public virtual void SetText(string text)
-    {
+    public virtual void SetText(string text) =>
         SetTextAsync(text).GetAwaiter().GetResult();
-    }
 }
 #endif

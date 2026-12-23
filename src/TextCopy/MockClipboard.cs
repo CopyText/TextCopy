@@ -4,22 +4,16 @@
 public class MockClipboard : IClipboard
 {
     /// <inheritdoc />
-    public virtual Task<string?> GetTextAsync(Cancellation cancellation = default)
-    {
-        return Task.FromResult<string?>(null);
-    }
+    public virtual Task<string?> GetTextAsync(Cancel cancellation = default) =>
+        Task.FromResult<string?>(null);
 
     /// <inheritdoc />
-    public virtual string? GetText()
-    {
-        return null;
-    }
+    public virtual string? GetText() =>
+        null;
 
     /// <inheritdoc />
-    public virtual Task SetTextAsync(string text, Cancellation cancellation = default)
-    {
-        return Task.CompletedTask;
-    }
+    public virtual Task SetTextAsync(string text, Cancel cancellation = default) =>
+        Task.CompletedTask;
 
     /// <inheritdoc />
     public void SetText(string text)

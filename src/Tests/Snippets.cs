@@ -29,14 +29,12 @@ class Snippets
         #endregion
     }
 
-    async Task SetTextAsync()
-    {
+    async Task SetTextAsync() =>
         #region SetTextAsync
 
         await ClipboardService.SetTextAsync("Text to place in clipboard");
 
         #endregion
-    }
 
     async Task GetTextAsync()
     {
@@ -47,17 +45,13 @@ class Snippets
         #endregion
     }
 
-    void ClearClipboard()
-    {
+    void ClearClipboard() =>
         #region ClearClipboard
         ClipboardService.SetText("");
         #endregion
-    }
 
-    async Task ClearClipboardAsync()
-    {
+    async Task ClearClipboardAsync() =>
         #region ClearClipboardAsync
         await ClipboardService.SetTextAsync("");
         #endregion
-    }
 }

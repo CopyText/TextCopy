@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 
 static class WindowsClipboard
 {
-    public static async Task SetTextAsync(string text, Cancellation cancellation)
+    public static async Task SetTextAsync(string text, Cancel cancellation)
     {
         await TryOpenClipboardAsync(cancellation);
 
@@ -65,7 +65,7 @@ static class WindowsClipboard
         }
     }
 
-    static async Task TryOpenClipboardAsync(Cancellation cancellation)
+    static async Task TryOpenClipboardAsync(Cancel cancellation)
     {
         var num = 10;
         while (true)
@@ -103,7 +103,7 @@ static class WindowsClipboard
         }
     }
 
-    public static async Task<string?> GetTextAsync(Cancellation cancellation)
+    public static async Task<string?> GetTextAsync(Cancel cancellation)
     {
         if (!IsClipboardFormatAvailable(cfUnicodeText))
         {
@@ -149,7 +149,10 @@ static class WindowsClipboard
 
             Marshal.Copy(pointer, buff, 0, size);
 
-            return Encoding.Unicode.GetString(buff).TrimEnd('\0');
+            // Some apps, for example Adobe Acrobat, supply an odd number of bytes. The last one is half a
+            // char, so it would decode to U+FFFD and stop TrimEnd from removing the null terminator.
+            var evenSize = size - size % 2;
+            return Encoding.Unicode.GetString(buff, 0, evenSize).TrimEnd('\0');
         }
         finally
         {
@@ -164,10 +167,8 @@ static class WindowsClipboard
 
     const uint cfUnicodeText = 13;
 
-    static void ThrowWin32()
-    {
+    static void ThrowWin32() =>
         throw new Win32Exception(Marshal.GetLastWin32Error());
-    }
 
     [DllImport("User32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]

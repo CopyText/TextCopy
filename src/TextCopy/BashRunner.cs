@@ -17,7 +17,7 @@ Error: {errorBuilder}";
         return GetResult(process, arguments, outputBuilder, errorBuilder);
     }
 
-    public static async Task<string> RunAsync(string commandLine, Cancellation cancellation)
+    public static async Task<string> RunAsync(string commandLine, Cancel cancellation)
     {
         var arguments = $"-c \"{commandLine}\"";
         using var process = StartBash(arguments, out var outputBuilder, out var errorBuilder);
@@ -58,6 +58,16 @@ Error: {errorBuilder}";
         if (process.ExitCode == 0)
         {
             return outputBuilder.ToString();
+        }
+
+        // 127 is how bash reports that a command does not exist
+        if (process.ExitCode == 127 &&
+            arguments.Contains("xsel"))
+        {
+            throw new($@"xsel was not found. TextCopy uses it to access the clipboard on Linux, so it needs to be installed. For example: sudo apt-get install xsel
+See https://github.com/CopyText/TextCopy#linux
+Command line: bash {arguments}.
+Error: {errorBuilder}");
         }
 
         var error = $@"Could not execute process. Command line: bash {arguments}.

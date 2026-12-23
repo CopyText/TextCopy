@@ -4,12 +4,10 @@ static class LinuxClipboard
 {
     static bool isWsl;
 
-    static LinuxClipboard()
-    {
+    static LinuxClipboard() =>
         isWsl = Environment.GetEnvironmentVariable("WSL_DISTRO_NAME") != null;
-    }
 
-    public static async Task SetTextAsync(string text, Cancellation cancellation)
+    public static async Task SetTextAsync(string text, Cancel cancellation)
     {
         var tempFileName = Path.GetTempFileName();
         await File.WriteAllTextAsync(tempFileName, text, cancellation);
@@ -42,7 +40,7 @@ static class LinuxClipboard
         }
     }
 
-    static async Task InnerSetTextAsync(string tempFileName, Cancellation cancellation)
+    static async Task InnerSetTextAsync(string tempFileName, Cancel cancellation)
     {
         try
         {
@@ -80,7 +78,7 @@ static class LinuxClipboard
         }
     }
 
-    public static async Task<string?> GetTextAsync(Cancellation cancellation)
+    public static async Task<string?> GetTextAsync(Cancel cancellation)
     {
         var tempFileName = Path.GetTempFileName();
         try
@@ -106,7 +104,7 @@ static class LinuxClipboard
         }
     }
 
-    static async Task InnerGetTextAsync(string tempFileName, Cancellation cancellation)
+    static async Task InnerGetTextAsync(string tempFileName, Cancel cancellation)
     {
         if (isWsl)
         {

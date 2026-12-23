@@ -5,7 +5,7 @@ namespace TextCopy;
 
 public static partial class ClipboardService
 {
-    static Func<Cancellation, Task<string?>> CreateAsyncGet()
+    static Func<Cancel, Task<string?>> CreateAsyncGet()
     {
         if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
         {

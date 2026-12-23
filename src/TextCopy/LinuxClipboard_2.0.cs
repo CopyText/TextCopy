@@ -4,12 +4,10 @@ static class LinuxClipboard
 {
     static bool isWsl;
 
-    static LinuxClipboard()
-    {
+    static LinuxClipboard() =>
         isWsl = Environment.GetEnvironmentVariable("WSL_DISTRO_NAME") != null;
-    }
 
-    public static async Task SetTextAsync(string text, Cancellation cancellation)
+    public static async Task SetTextAsync(string text, Cancel cancellation)
     {
         var tempFileName = Path.GetTempFileName();
         File.WriteAllText(tempFileName, text);
@@ -42,7 +40,7 @@ static class LinuxClipboard
             ? $"cat {tempFileName} | clip.exe "
             : $"cat {tempFileName} | xsel -i --clipboard ";
 
-    public static async Task<string?> GetTextAsync(Cancellation cancellation)
+    public static async Task<string?> GetTextAsync(Cancel cancellation)
     {
         var tempFileName = Path.GetTempFileName();
         try

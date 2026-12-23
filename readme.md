@@ -1,6 +1,6 @@
 # <img src="/src/icon.png" height="30px"> TextCopy
 
-[![Build status](https://img.shields.io/appveyor/build/SimonCropp/textcopy)](https://ci.appveyor.com/project/SimonCropp/textcopy)
+[![Build status](https://github.com/CopyText/TextCopy/actions/workflows/build.yml/badge.svg)](https://github.com/CopyText/TextCopy/actions/workflows/build.yml)
 [![NuGet Status](https://img.shields.io/nuget/v/TextCopy.svg)](https://www.nuget.org/packages/TextCopy/)
 
 A cross platform package to copy text to and from the clipboard.
@@ -23,7 +23,7 @@ https://nuget.org/packages/TextCopy/
 ```cs
 await ClipboardService.SetTextAsync("Text to place in clipboard");
 ```
-<sup><a href='/src/Tests/Snippets.cs#L34-L38' title='Snippet source file'>snippet source</a> | <a href='#snippet-SetTextAsync' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Tests/Snippets.cs#L33-L37' title='Snippet source file'>snippet source</a> | <a href='#snippet-SetTextAsync' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 
@@ -45,7 +45,7 @@ ClipboardService.SetText("Text to place in clipboard");
 ```cs
 var text = await ClipboardService.GetTextAsync();
 ```
-<sup><a href='/src/Tests/Snippets.cs#L43-L47' title='Snippet source file'>snippet source</a> | <a href='#snippet-GetTextAsync' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Tests/Snippets.cs#L41-L45' title='Snippet source file'>snippet source</a> | <a href='#snippet-GetTextAsync' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 
@@ -67,7 +67,7 @@ var text = ClipboardService.GetText();
 ```cs
 ClipboardService.SetText("");
 ```
-<sup><a href='/src/Tests/Snippets.cs#L52-L54' title='Snippet source file'>snippet source</a> | <a href='#snippet-ClearClipboard' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Tests/Snippets.cs#L49-L51' title='Snippet source file'>snippet source</a> | <a href='#snippet-ClearClipboard' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 <!-- snippet: ClearClipboardAsync -->
@@ -75,7 +75,7 @@ ClipboardService.SetText("");
 ```cs
 await ClipboardService.SetTextAsync("");
 ```
-<sup><a href='/src/Tests/Snippets.cs#L59-L61' title='Snippet source file'>snippet source</a> | <a href='#snippet-ClearClipboardAsync' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Tests/Snippets.cs#L54-L56' title='Snippet source file'>snippet source</a> | <a href='#snippet-ClearClipboardAsync' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 
@@ -119,8 +119,6 @@ There is also a `InjectMockClipboard` that injects an instance of `MockClipboard
  * OSX with Mono 5.20.1 and up
  * Linux with .NET Core 2.0 and up
  * Linux with Mono 5.20.1 and up
- * Xamarin.Android 9.0 and up
- * Xamarin.iOS 10.0 and up
  * Blazor WebAssembly 6.0 and up
 
 
@@ -166,10 +164,18 @@ public partial class IndexModel :
 
 Blazor support requires the browser APIs [clipboard.readText](https://caniuse.com/#feat=mdn-api_clipboard_readtext) and [clipboard.writeText](https://caniuse.com/#feat=mdn-api_clipboard_writetext).
 
+Browsers only expose those APIs in a [secure context](https://developer.mozilla.org/en-US/docs/Web/Security/Secure_Contexts), so the app must be served over HTTPS. `localhost` also counts as secure, so an app that is published to a plain HTTP site can fail with a `JSException` even though it works in development.
+
 
 ## Linux
 
-Linux uses [xsel](https://github.com/kfish/xsel) to access the clipboard. As such it needs to be installed and callable.
+Linux uses [xsel](https://github.com/kfish/xsel) to access the clipboard. As such it needs to be installed and callable. For example, on Debian or Ubuntu:
+
+```
+sudo apt-get install xsel
+```
+
+xsel also needs a running X server. Containers and build agents usually do not have one, in which case it fails with `Can't open display`.
 
 
 ## Icon
