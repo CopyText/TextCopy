@@ -37,8 +37,8 @@ static class LinuxClipboard
 
     static string SetCommand(string tempFileName) =>
         isWsl
-            ? $"clip.exe < {tempFileName}"
-            : $"xsel -i --clipboard < {tempFileName}";
+            ? $"clip.exe < {BashRunner.Quote(tempFileName)}"
+            : $"xsel -i --clipboard < {BashRunner.Quote(tempFileName)}";
 
     public static async Task<string?> GetTextAsync(Cancel cancellation)
     {
@@ -70,7 +70,7 @@ static class LinuxClipboard
 
     static string GetCommand(string tempFileName) =>
         isWsl
-            ? $"powershell.exe -NoProfile Get-Clipboard  > {tempFileName}"
-            : $"xsel -o --clipboard  > {tempFileName}";
+            ? $"powershell.exe -NoProfile Get-Clipboard  > {BashRunner.Quote(tempFileName)}"
+            : $"xsel -o --clipboard  > {BashRunner.Quote(tempFileName)}";
 }
 #endif
