@@ -25,9 +25,9 @@ public static partial class ClipboardService
     /// </summary>
     public static IReadOnlyList<string> GetFiles() =>
         OnPlatform(
-            () => WindowsClipboard.GetFiles(),
-            () => OsxClipboard.GetFiles(),
-            () => LinuxClipboard.GetFiles());
+            WindowsClipboard.GetFiles,
+            OsxClipboard.GetFiles,
+            LinuxClipboard.GetFiles);
 
     /// <summary>
     /// Clears the Clipboard and then adds files to it, as copying them in a file manager does.

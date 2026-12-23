@@ -185,6 +185,7 @@ static partial class WindowsClipboard
     // The clipboard must be open
     static void SetBytes(uint format, byte[] bytes)
     {
+        // ReSharper disable once RedundantCast
         var handle = GlobalAlloc(moveable, (UIntPtr) (uint) bytes.Length);
         if (handle == default)
         {
