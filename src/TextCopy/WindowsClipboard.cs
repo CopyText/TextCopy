@@ -5,14 +5,20 @@ static class WindowsClipboard
 {
     public static async Task SetTextAsync(string text, Cancel cancellation)
     {
-        await TryOpenClipboardAsync(cancellation);
+        for (var attempt = 1; !TryOpenClipboard(attempt); attempt++)
+        {
+            await Task.Delay(retryDelay, cancellation);
+        }
 
         InnerSet(text);
     }
 
     public static void SetText(string text)
     {
-        TryOpenClipboard();
+        for (var attempt = 1; !TryOpenClipboard(attempt); attempt++)
+        {
+            Thread.Sleep(retryDelay);
+        }
 
         InnerSet(text);
     }
@@ -65,42 +71,24 @@ static class WindowsClipboard
         }
     }
 
-    static async Task TryOpenClipboardAsync(Cancel cancellation)
+    const int maxAttempts = 10;
+    const int retryDelay = 100;
+
+    // An open clipboard belongs to the thread that opened it, and only that thread can close it.
+    // Code after an await can run on another thread, so do not await between opening and closing.
+    static bool TryOpenClipboard(int attempt)
     {
-        var num = 10;
-        while (true)
+        if (OpenClipboard(default))
         {
-            if (OpenClipboard(default))
-            {
-                break;
-            }
-
-            if (--num == 0)
-            {
-                ThrowWin32();
-            }
-
-            await Task.Delay(100, cancellation);
+            return true;
         }
-    }
 
-    static void TryOpenClipboard()
-    {
-        var num = 10;
-        while (true)
+        if (attempt == maxAttempts)
         {
-            if (OpenClipboard(default))
-            {
-                break;
-            }
-
-            if (--num == 0)
-            {
-                ThrowWin32();
-            }
-
-            Thread.Sleep(100);
+            ThrowWin32();
         }
+
+        return false;
     }
 
     public static async Task<string?> GetTextAsync(Cancel cancellation)
@@ -109,7 +97,11 @@ static class WindowsClipboard
         {
             return null;
         }
-        await TryOpenClipboardAsync(cancellation);
+
+        for (var attempt = 1; !TryOpenClipboard(attempt); attempt++)
+        {
+            await Task.Delay(retryDelay, cancellation);
+        }
 
         return InnerGet();
     }
@@ -120,7 +112,11 @@ static class WindowsClipboard
         {
             return null;
         }
-        TryOpenClipboard();
+
+        for (var attempt = 1; !TryOpenClipboard(attempt); attempt++)
+        {
+            Thread.Sleep(retryDelay);
+        }
 
         return InnerGet();
     }
