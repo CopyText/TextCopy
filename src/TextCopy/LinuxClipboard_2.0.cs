@@ -10,9 +10,9 @@ static class LinuxClipboard
     public static async Task SetTextAsync(string text, Cancel cancellation)
     {
         var tempFileName = Path.GetTempFileName();
-        File.WriteAllText(tempFileName, text);
         try
         {
+            File.WriteAllText(tempFileName, text);
             await BashRunner.RunAsync(SetCommand(tempFileName), cancellation);
         }
         finally
@@ -24,9 +24,9 @@ static class LinuxClipboard
     public static void SetText(string text)
     {
         var tempFileName = Path.GetTempFileName();
-        File.WriteAllText(tempFileName, text);
         try
         {
+            File.WriteAllText(tempFileName, text);
             BashRunner.Run(SetCommand(tempFileName));
         }
         finally

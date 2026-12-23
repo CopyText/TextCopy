@@ -15,8 +15,15 @@ public static partial class ClipboardService
     /// <summary>
     /// Retrieves text data from the Clipboard.
     /// </summary>
-    public static Task<string?> GetTextAsync(Cancel cancellation = default) =>
-        getAsyncFunc(cancellation);
+    public static Task<string?> GetTextAsync(Cancel cancellation = default)
+    {
+        if (cancellation.IsCancellationRequested)
+        {
+            return Task.FromCanceled<string?>(cancellation);
+        }
+
+        return getAsyncFunc(cancellation);
+    }
 
     /// <summary>
     /// Retrieves text data from the Clipboard.
@@ -44,8 +51,15 @@ public static partial class ClipboardService
     /// <summary>
     /// Clears the Clipboard and then adds text data to it.
     /// </summary>
-    public static Task SetTextAsync(string text, Cancel cancellation = default) =>
-        setAsyncAction(text, cancellation);
+    public static Task SetTextAsync(string text, Cancel cancellation = default)
+    {
+        if (cancellation.IsCancellationRequested)
+        {
+            return Task.FromCanceled(cancellation);
+        }
+
+        return setAsyncAction(text, cancellation);
+    }
 
     /// <summary>
     /// Clears the Clipboard and then adds text data to it.

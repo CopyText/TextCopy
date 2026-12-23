@@ -10,21 +10,21 @@ static class LinuxClipboard
     public static async Task SetTextAsync(string text, Cancel cancellation)
     {
         var tempFileName = Path.GetTempFileName();
-        await File.WriteAllTextAsync(tempFileName, text, cancellation);
-        await InnerSetTextAsync(tempFileName, cancellation);
+        await InnerSetTextAsync(tempFileName, text, cancellation);
     }
 
     public static void SetText(string text)
     {
         var tempFileName = Path.GetTempFileName();
-        File.WriteAllText(tempFileName, text);
-        InnerSetText(tempFileName);
+        InnerSetText(tempFileName, text);
     }
 
-    static void InnerSetText(string tempFileName)
+    static void InnerSetText(string tempFileName, string text)
     {
         try
         {
+            File.WriteAllText(tempFileName, text);
+
             if (isWsl)
             {
                 BashRunner.Run($"cat {tempFileName} | clip.exe ");
@@ -40,14 +40,11 @@ static class LinuxClipboard
         }
     }
 
-    static async Task InnerSetTextAsync(string tempFileName, Cancel cancellation)
+    static async Task InnerSetTextAsync(string tempFileName, string text, Cancel cancellation)
     {
         try
         {
-            if (cancellation.IsCancellationRequested)
-            {
-                return;
-            }
+            await File.WriteAllTextAsync(tempFileName, text, cancellation);
 
             if (isWsl)
             {
