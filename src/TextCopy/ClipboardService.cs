@@ -1,12 +1,19 @@
 ﻿#if NET6_0_OR_GREATER
 using System.Runtime.InteropServices;
 #endif
+using System.Runtime.Versioning;
 
 namespace TextCopy;
 
 /// <summary>
-/// Provides methods to place text on and retrieve text from the system Clipboard.
+/// Provides methods to place text, images, and files on, and retrieve them from, the system Clipboard.
 /// </summary>
+// Not SupportedOSPlatform, since that warns every caller that is not itself limited to those platforms.
+// This only warns projects that target one of these.
+[UnsupportedOSPlatform("browser")]
+[UnsupportedOSPlatform("android")]
+[UnsupportedOSPlatform("ios")]
+[UnsupportedOSPlatform("tvos")]
 public static partial class ClipboardService
 {
     static Func<Cancel, Task<string?>> getAsyncFunc;

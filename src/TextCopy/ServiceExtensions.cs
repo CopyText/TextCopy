@@ -2,6 +2,7 @@
 #if NET6_0_OR_GREATER
 using System.Runtime.InteropServices;
 #endif
+using System.Runtime.Versioning;
 
 namespace TextCopy;
 
@@ -21,6 +22,9 @@ public static class ServiceExtensions
     /// Adds a singleton instance of <see cref="Clipboard"/> as an
     /// <see cref="IClipboard"/> to <paramref name="services"/>.
     /// </summary>
+    [UnsupportedOSPlatform("android")]
+    [UnsupportedOSPlatform("ios")]
+    [UnsupportedOSPlatform("tvos")]
     public static void InjectClipboard(this IServiceCollection services) =>
         services.AddSingleton<IClipboard>(provider =>
         {

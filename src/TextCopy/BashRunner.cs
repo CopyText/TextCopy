@@ -76,13 +76,18 @@ Error: {errorBuilder}";
         }
 
         // 127 is how bash reports that a command does not exist
-        if (process.ExitCode == 127 &&
-            arguments.Contains("xsel"))
+        if (process.ExitCode == 127)
         {
-            throw new($@"xsel was not found. TextCopy uses it to access the clipboard on Linux, so it needs to be installed. For example: sudo apt-get install xsel
+            foreach (var tool in new[] {"xsel", "xclip"})
+            {
+                if (arguments.Contains($"{tool} -"))
+                {
+                    throw new($@"{tool} was not found. TextCopy uses it to access the clipboard on Linux, so it needs to be installed. For example: sudo apt-get install {tool}
 See https://github.com/CopyText/TextCopy#linux
 Command line: bash {arguments}.
 Error: {errorBuilder}");
+                }
+            }
         }
 
         var error = $@"Could not execute process. Command line: bash {arguments}.
