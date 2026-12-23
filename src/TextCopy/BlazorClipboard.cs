@@ -6,21 +6,26 @@ namespace TextCopy;
 public class BlazorClipboard :
     IClipboard
 {
-    static Type[] types =
-    {
-        typeof(string),
-        typeof(object[])
-    };
     object jsRuntime;
     MethodInfo invokeAsync;
+    MethodInfo invokeAsyncWithCancellation;
 
-    // System.Threading.Tasks.ValueTask`1[TValue] InvokeAsync[TValue](System.String, System.Object[])
     /// <summary>
     /// Construct a new instance.
     /// </summary>
     public BlazorClipboard(object jsRuntime)
     {
         this.jsRuntime = jsRuntime;
+
+        // System.Threading.Tasks.ValueTask`1[TValue] InvokeAsync[TValue](System.String, System.Object[])
+        invokeAsync = GetInvokeAsync(typeof(string), typeof(object[]));
+
+        // System.Threading.Tasks.ValueTask`1[TValue] InvokeAsync[TValue](System.String, System.Threading.CancellationToken, System.Object[])
+        invokeAsyncWithCancellation = GetInvokeAsync(typeof(string), typeof(Cancel), typeof(object[]));
+    }
+
+    MethodInfo GetInvokeAsync(params Type[] types)
+    {
         var type = jsRuntime.GetType();
         var method = type.GetMethod("InvokeAsync", types);
         if (method == null)
@@ -29,29 +34,38 @@ public class BlazorClipboard :
             throw new($"Unable to find InvokeAsync on {type.FullName}. Methods:{Environment.NewLine}{string.Join(Environment.NewLine, methodNames)}");
         }
 
-        invokeAsync = method.MakeGenericMethod(typeof(string));
+        return method.MakeGenericMethod(typeof(string));
     }
 
-    /// <inheritdoc />
-    public virtual async Task<string?> GetTextAsync(Cancel cancellation = default)
+    async Task<string?> Invoke(string identifier, object[] arguments, Cancel cancellation)
     {
-        var parameters = new object[] {"navigator.clipboard.readText", Array.Empty<object>()};
-        return await (ValueTask<string>) invokeAsync.Invoke(jsRuntime, parameters)!;
+        // Passing a token replaces the default timeout of the runtime, so only do that for a real one
+        if (cancellation.CanBeCanceled)
+        {
+            return await (ValueTask<string>) invokeAsyncWithCancellation.Invoke(jsRuntime, new object[] {identifier, cancellation, arguments})!;
+        }
+
+        return await (ValueTask<string>) invokeAsync.Invoke(jsRuntime, new object[] {identifier, arguments})!;
     }
 
     /// <inheritdoc />
+    public virtual Task<string?> GetTextAsync(Cancel cancellation = default) =>
+        Invoke("navigator.clipboard.readText", Array.Empty<object>(), cancellation);
+
+    /// <summary>
+    /// Not supported, since the browser clipboard is asynchronous. Use <see cref="GetTextAsync"/>.
+    /// </summary>
     public virtual string? GetText() =>
-        GetTextAsync().GetAwaiter().GetResult();
+        throw new NotSupportedException($"The browser clipboard is asynchronous, so {nameof(GetText)} is not supported on Blazor. Use {nameof(GetTextAsync)} instead.");
 
     /// <inheritdoc />
-    public virtual async Task SetTextAsync(string text, Cancel cancellation = default)
-    {
-        var parameters = new object[] {"navigator.clipboard.writeText", new object[] {text}};
-        await (ValueTask<string>) invokeAsync.Invoke(jsRuntime, parameters)!;
-    }
+    public virtual Task SetTextAsync(string text, Cancel cancellation = default) =>
+        Invoke("navigator.clipboard.writeText", new object[] {text}, cancellation);
 
-    /// <inheritdoc />
+    /// <summary>
+    /// Not supported, since the browser clipboard is asynchronous. Use <see cref="SetTextAsync"/>.
+    /// </summary>
     public virtual void SetText(string text) =>
-        SetTextAsync(text).GetAwaiter().GetResult();
+        throw new NotSupportedException($"The browser clipboard is asynchronous, so {nameof(SetText)} is not supported on Blazor. Use {nameof(SetTextAsync)} instead.");
 }
 #endif
