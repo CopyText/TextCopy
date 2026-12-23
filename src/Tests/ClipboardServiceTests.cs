@@ -3,8 +3,10 @@ public class ClipboardServiceTests
     [Test]
     public async Task Simple()
     {
+        // ReSharper disable MethodHasAsyncOverload
         VerifyInner("Foo");
         VerifyInner("🅢");
+        // ReSharper restore MethodHasAsyncOverload
         await VerifyInnerAsync("Foo");
         await VerifyInnerAsync("🅢");
     }

@@ -42,10 +42,10 @@ public class BlazorClipboard :
         // Passing a token replaces the default timeout of the runtime, so only do that for a real one
         if (cancellation.CanBeCanceled)
         {
-            return await (ValueTask<string>) invokeAsyncWithCancellation.Invoke(jsRuntime, new object[] {identifier, cancellation, arguments})!;
+            return await (ValueTask<string>) invokeAsyncWithCancellation.Invoke(jsRuntime, [identifier, cancellation, arguments])!;
         }
 
-        return await (ValueTask<string>) invokeAsync.Invoke(jsRuntime, new object[] {identifier, arguments})!;
+        return await (ValueTask<string>) invokeAsync.Invoke(jsRuntime, [identifier, arguments])!;
     }
 
     /// <inheritdoc />
@@ -60,7 +60,7 @@ public class BlazorClipboard :
 
     /// <inheritdoc />
     public virtual Task SetTextAsync(string text, Cancel cancellation = default) =>
-        Invoke("navigator.clipboard.writeText", new object[] {text}, cancellation);
+        Invoke("navigator.clipboard.writeText", [text], cancellation);
 
     /// <summary>
     /// Not supported, since the browser clipboard is asynchronous. Use <see cref="SetTextAsync"/>.

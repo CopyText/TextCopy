@@ -5,7 +5,7 @@ public class MockClipboardTests
     {
         var clipboard = new RecordingClipboard();
 
-        ((IClipboard) clipboard).SetText("Foo");
+        clipboard.SetText("Foo");
 
         Assert.AreEqual("Foo", clipboard.Text);
     }

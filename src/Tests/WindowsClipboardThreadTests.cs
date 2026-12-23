@@ -1,5 +1,3 @@
-using System.Runtime.InteropServices;
-
 [Platform("Win")]
 public class WindowsClipboardThreadTests
 {
