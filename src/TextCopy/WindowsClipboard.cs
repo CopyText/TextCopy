@@ -7,7 +7,7 @@ static class WindowsClipboard
     {
         for (var attempt = 1; !TryUseClipboard(attempt, () => InnerSet(text)); attempt++)
         {
-            await Task.Delay(retryDelay, cancellation);
+            await Task.Delay(RetryDelay(attempt), cancellation);
         }
     }
 
@@ -15,7 +15,7 @@ static class WindowsClipboard
     {
         for (var attempt = 1; !TryUseClipboard(attempt, () => InnerSet(text)); attempt++)
         {
-            Thread.Sleep(retryDelay);
+            Thread.Sleep(RetryDelay(attempt));
         }
     }
 
@@ -46,8 +46,12 @@ static class WindowsClipboard
         }
     }
 
-    const int maxAttempts = 10;
-    const int retryDelay = 100;
+    const int maxAttempts = 15;
+
+    // Most apps only hold the clipboard for a few milliseconds, so try again soon and then back off:
+    // 2, 4, 8 and so on up to 100 ms, for a total of about a second
+    static int RetryDelay(int attempt) =>
+        Math.Min(1 << attempt, 100);
 
     static object exclusive = new();
 
@@ -89,7 +93,7 @@ static class WindowsClipboard
         string? text = null;
         for (var attempt = 1; !TryUseClipboard(attempt, () => text = InnerGet()); attempt++)
         {
-            await Task.Delay(retryDelay, cancellation);
+            await Task.Delay(RetryDelay(attempt), cancellation);
         }
 
         return text;
@@ -100,7 +104,7 @@ static class WindowsClipboard
         string? text = null;
         for (var attempt = 1; !TryUseClipboard(attempt, () => text = InnerGet()); attempt++)
         {
-            Thread.Sleep(retryDelay);
+            Thread.Sleep(RetryDelay(attempt));
         }
 
         return text;
