@@ -53,6 +53,11 @@ public static partial class ClipboardService
     /// </summary>
     public static Task SetTextAsync(string text, Cancel cancellation = default)
     {
+        if (text == null)
+        {
+            throw new ArgumentNullException(nameof(text));
+        }
+
         if (cancellation.IsCancellationRequested)
         {
             return Task.FromCanceled(cancellation);
@@ -64,6 +69,13 @@ public static partial class ClipboardService
     /// <summary>
     /// Clears the Clipboard and then adds text data to it.
     /// </summary>
-    public static void SetText(string text) =>
+    public static void SetText(string text)
+    {
+        if (text == null)
+        {
+            throw new ArgumentNullException(nameof(text));
+        }
+
         setAction(text);
+    }
 }
