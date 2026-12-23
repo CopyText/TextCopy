@@ -37,8 +37,8 @@ static class LinuxClipboard
 
     static string SetCommand(string tempFileName) =>
         isWsl
-            ? $"cat {tempFileName} | clip.exe "
-            : $"cat {tempFileName} | xsel -i --clipboard ";
+            ? $"clip.exe < {tempFileName}"
+            : $"xsel -i --clipboard < {tempFileName}";
 
     public static async Task<string?> GetTextAsync(Cancel cancellation)
     {

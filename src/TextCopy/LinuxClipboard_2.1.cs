@@ -27,11 +27,11 @@ static class LinuxClipboard
         {
             if (isWsl)
             {
-                BashRunner.Run($"cat {tempFileName} | clip.exe ");
+                BashRunner.Run($"clip.exe < {tempFileName}");
             }
             else
             {
-                BashRunner.Run($"cat {tempFileName} | xsel -i --clipboard ");
+                BashRunner.Run($"xsel -i --clipboard < {tempFileName}");
             }
         }
         finally
@@ -51,11 +51,11 @@ static class LinuxClipboard
 
             if (isWsl)
             {
-                await BashRunner.RunAsync($"cat {tempFileName} | clip.exe ", cancellation);
+                await BashRunner.RunAsync($"clip.exe < {tempFileName}", cancellation);
             }
             else
             {
-                await BashRunner.RunAsync($"cat {tempFileName} | xsel -i --clipboard ", cancellation);
+                await BashRunner.RunAsync($"xsel -i --clipboard < {tempFileName}", cancellation);
             }
         }
         finally

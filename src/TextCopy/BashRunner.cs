@@ -22,7 +22,16 @@ Error: {errorBuilder}";
         var arguments = $"-c \"{commandLine}\"";
         using var process = StartBash(arguments, out var outputBuilder, out var errorBuilder);
 
-        await process.WaitForExitAsync(cancellation);
+        try
+        {
+            await process.WaitForExitAsync(cancellation);
+        }
+        catch (OperationCanceledException)
+        {
+            // Disposing does not stop the process, so it could still change the clipboard later
+            process.Kill(true);
+            throw;
+        }
 
         return GetResult(process, arguments, outputBuilder, errorBuilder);
     }
