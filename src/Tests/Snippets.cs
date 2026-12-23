@@ -4,7 +4,7 @@
 
 class Snippets
 {
-    void SetText()
+    static void SetText()
     {
         #region SetText
 
@@ -20,7 +20,7 @@ class Snippets
         #endregion
     }
 
-    void GetText()
+    static void GetText()
     {
         #region GetText
 
@@ -29,14 +29,14 @@ class Snippets
         #endregion
     }
 
-    async Task SetTextAsync() =>
+    static async Task SetTextAsync() =>
         #region SetTextAsync
 
         await ClipboardService.SetTextAsync("Text to place in clipboard");
 
         #endregion
 
-    async Task GetTextAsync()
+    static async Task GetTextAsync()
     {
         #region GetTextAsync
 
@@ -45,12 +45,12 @@ class Snippets
         #endregion
     }
 
-    void ClearClipboard() =>
+    static void ClearClipboard() =>
         #region ClearClipboard
         ClipboardService.SetText("");
         #endregion
 
-    async Task ClearClipboardAsync() =>
+    static async Task ClearClipboardAsync() =>
         #region ClearClipboardAsync
         await ClipboardService.SetTextAsync("");
         #endregion
