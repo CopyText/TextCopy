@@ -22,6 +22,21 @@ public class ClipboardServiceTests
         Assert.AreEqual("Foo", actual);
     }
 
+    [Test]
+    public void AlreadyCancelled()
+    {
+        ClipboardService.SetText("Before");
+
+        using var source = new CancellationTokenSource();
+        source.Cancel();
+        var token = source.Token;
+
+        Assert.ThrowsAsync<TaskCanceledException>(() => ClipboardService.SetTextAsync("After", token));
+        Assert.ThrowsAsync<TaskCanceledException>(() => ClipboardService.GetTextAsync(token));
+
+        Assert.AreEqual("Before", ClipboardService.GetText());
+    }
+
     static void VerifyInner(string expected)
     {
         ClipboardService.SetText(expected);
