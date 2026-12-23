@@ -1,7 +1,5 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
-#if NET6_0_OR_GREATER
 using System.Runtime.InteropServices;
-#endif
 using System.Runtime.Versioning;
 
 namespace TextCopy;
@@ -28,9 +26,9 @@ public static class ServiceExtensions
     public static void InjectClipboard(this IServiceCollection services) =>
         services.AddSingleton<IClipboard>(provider =>
         {
-#if NET6_0_OR_GREATER
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Create("Browser")))
             {
+#if NET6_0_OR_GREATER
                 var jsRuntimeType = Type.GetType("Microsoft.JSInterop.IJSRuntime, Microsoft.JSInterop", false);
                 if (jsRuntimeType == null)
                 {
@@ -44,8 +42,11 @@ public static class ServiceExtensions
                 }
 
                 return new BlazorClipboard(jsRuntime);
-            }
+#else
+                // An app on an older version of .NET gets the .NET Standard build, which has no BlazorClipboard
+                throw new("TextCopy requires .NET 10 or later when running in Blazor WebAssembly.");
 #endif
+            }
 
             return new Clipboard();
         });

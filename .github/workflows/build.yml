@@ -28,12 +28,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      # global.json picks the SDK that builds. 9.0 is for its runtime, which the net9.0 tests run on.
+      # global.json picks the SDK that builds. 10.0 is for its runtime, which the net10.0 tests run on.
       - name: Set up .NET
         uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-          dotnet-version: 9.0.x
+          dotnet-version: 10.0.x
 
       # Keyed on everything that decides the package graph. restore-keys lets a changed graph start
       # from the previous cache rather than empty.
@@ -90,13 +90,13 @@ jobs:
         uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-          dotnet-version: 9.0.x
+          dotnet-version: 10.0.x
 
       - name: Build
         run: dotnet build src --configuration Release
 
       - name: Test
-        run: dotnet test src/Tests --configuration Release --framework net9.0 --no-build --no-restore
+        run: dotnet test src/Tests --configuration Release --framework net10.0 --no-build --no-restore
 
   # Trusted publishing: no stored API key. nuget.org validates GitHub's OIDC token against the
   # policy naming this repository and this workflow file, and returns a key good for an hour.
@@ -142,7 +142,7 @@ jobs:
         uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-          dotnet-version: 9.0.x
+          dotnet-version: 10.0.x
 
       - name: Install xsel, xclip, and xvfb
         run: sudo apt-get update && sudo apt-get install --yes xsel xclip xvfb
@@ -151,4 +151,4 @@ jobs:
         run: dotnet build src --configuration Release
 
       - name: Test
-        run: xvfb-run dotnet test src/Tests --configuration Release --framework net9.0 --no-build --no-restore
+        run: xvfb-run dotnet test src/Tests --configuration Release --framework net10.0 --no-build --no-restore
