@@ -169,6 +169,19 @@ Blazor support requires the browser APIs [clipboard.readText](https://caniuse.co
 Browsers only expose those APIs in a [secure context](https://developer.mozilla.org/en-US/docs/Web/Security/Secure_Contexts), so the app must be served over HTTPS. `localhost` also counts as secure, so an app that is published to a plain HTTP site can fail with a `JSException` even though it works in development.
 
 
+## ASP.NET and Blazor Server
+
+TextCopy uses the clipboard of the machine the code runs on. In server-side code, for example ASP.NET or Blazor Server, that is the web server and not the computer of the visitor. It can appear to work in development, since the server and the browser are then on the same machine.
+
+To use the clipboard of the visitor, call the browser API from JavaScript:
+
+```js
+await navigator.clipboard.writeText("Text to place in clipboard");
+```
+
+As with Blazor WebAssembly, this requires a secure context.
+
+
 ## Linux
 
 Linux uses [xsel](https://github.com/kfish/xsel) to access the clipboard. As such it needs to be installed and callable. For example, on Debian or Ubuntu:
