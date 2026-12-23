@@ -29,7 +29,7 @@ public class WindowsClipboardThreadTests
             });
         });
         other.Start();
-        busy.Wait();
+        Assert.IsTrue(busy.Wait(TimeSpan.FromSeconds(10)), "Another app kept the clipboard open");
 
         using var context = new NewThreadContext();
         Task? task = null;
@@ -58,7 +58,9 @@ public class WindowsClipboardThreadTests
         var window = CreateWindowEx(0, "STATIC", null, 0, 0, 0, 0, 0, messageOnly, default, default, default);
         try
         {
-            if (!OpenClipboard(window))
+            // Another app can have the clipboard open, so keep trying for a while. A clipboard that was
+            // left open stays open for longer than this, since its thread is kept alive.
+            if (!SpinWait.SpinUntil(() => OpenClipboard(window), TimeSpan.FromSeconds(5)))
             {
                 return false;
             }

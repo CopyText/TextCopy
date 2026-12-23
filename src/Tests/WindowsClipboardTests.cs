@@ -20,7 +20,7 @@ public class WindowsClipboardTests
     [Test]
     public void NoText()
     {
-        ThrowIfFalse(OpenClipboard(IntPtr.Zero));
+        WaitToOpenClipboard();
         ThrowIfFalse(EmptyClipboard());
         ThrowIfFalse(CloseClipboard());
 
@@ -53,7 +53,7 @@ public class WindowsClipboardTests
 
     static void SetUnicodeTextBytes(byte[] bytes)
     {
-        ThrowIfFalse(OpenClipboard(IntPtr.Zero));
+        WaitToOpenClipboard();
         try
         {
             ThrowIfFalse(EmptyClipboard());
@@ -72,6 +72,10 @@ public class WindowsClipboardTests
             CloseClipboard();
         }
     }
+
+    // Another app can have the clipboard open, so keep trying for a while
+    static void WaitToOpenClipboard() =>
+        ThrowIfFalse(SpinWait.SpinUntil(() => OpenClipboard(IntPtr.Zero), TimeSpan.FromSeconds(5)));
 
     static void ThrowIfFalse(bool result)
     {
