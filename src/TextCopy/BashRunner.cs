@@ -8,6 +8,8 @@ static class BashRunner
         using var process = StartBash(arguments, out var outputBuilder, out var errorBuilder);
         if (!process.DoubleWaitForExit())
         {
+            // Disposing does not stop the process
+            process.Kill(true);
             var timeoutError = $@"Process timed out. Command line: bash {arguments}.
 Output: {outputBuilder}
 Error: {errorBuilder}";
@@ -88,7 +90,8 @@ Error: {errorBuilder}";
     //To work around https://github.com/dotnet/runtime/issues/27128
     static bool DoubleWaitForExit(this Process process)
     {
-        var result = process.WaitForExit(500);
+        // On WSL this starts PowerShell, which takes about 250 ms, and longer when the machine is busy
+        var result = process.WaitForExit(5000);
         if (result)
         {
             process.WaitForExit();
