@@ -24,11 +24,21 @@ static class OsxClipboard
         generalPasteboard = objc_msgSend(nsPasteboard, generalPasteboardRegister);
     }
 
+    // AppKit returns the text in autoreleased objects. A .NET thread has no autorelease pool, so
+    // without this one they are not freed until the thread exits.
     public static string? GetText()
     {
-        var ptr = objc_msgSend(generalPasteboard, stringForTypeRegister, nsStringPboardType);
-        var charArray = objc_msgSend(ptr, utf8Register);
-        return Marshal.PtrToStringAnsi(charArray);
+        var pool = objc_autoreleasePoolPush();
+        try
+        {
+            var ptr = objc_msgSend(generalPasteboard, stringForTypeRegister, nsStringPboardType);
+            var charArray = objc_msgSend(ptr, utf8Register);
+            return Marshal.PtrToStringAnsi(charArray);
+        }
+        finally
+        {
+            objc_autoreleasePoolPop(pool);
+        }
     }
 
     public static Task<string?> GetTextAsync(Cancel cancellation) =>
@@ -37,6 +47,7 @@ static class OsxClipboard
     public static void SetText(string text)
     {
         IntPtr str = default;
+        var pool = objc_autoreleasePoolPush();
         try
         {
             str = objc_msgSend(objc_msgSend(nsString, allocRegister), initWithUtf8Register, text);
@@ -52,6 +63,8 @@ static class OsxClipboard
             {
                 objc_msgSend(str, sel_registerName("release"));
             }
+
+            objc_autoreleasePoolPop(pool);
         }
     }
 
@@ -83,5 +96,11 @@ static class OsxClipboard
 
     [DllImport("/System/Library/Frameworks/AppKit.framework/AppKit")]
     static extern IntPtr sel_registerName(string selectorName);
+
+    [DllImport("/usr/lib/libobjc.A.dylib")]
+    static extern IntPtr objc_autoreleasePoolPush();
+
+    [DllImport("/usr/lib/libobjc.A.dylib")]
+    static extern void objc_autoreleasePoolPop(IntPtr pool);
 }
 #endif
