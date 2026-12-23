@@ -23,7 +23,7 @@ https://nuget.org/packages/TextCopy/
 ```cs
 await ClipboardService.SetTextAsync("Text to place in clipboard");
 ```
-<sup><a href='/src/Tests/Snippets.cs#L33-L37' title='Snippet source file'>snippet source</a> | <a href='#snippet-SetTextAsync' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Tests/Snippets.cs#L31-L35' title='Snippet source file'>snippet source</a> | <a href='#snippet-SetTextAsync' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 
@@ -34,7 +34,7 @@ await ClipboardService.SetTextAsync("Text to place in clipboard");
 ```cs
 ClipboardService.SetText("Text to place in clipboard");
 ```
-<sup><a href='/src/Tests/Snippets.cs#L9-L13' title='Snippet source file'>snippet source</a> | <a href='#snippet-SetText' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Tests/Snippets.cs#L7-L11' title='Snippet source file'>snippet source</a> | <a href='#snippet-SetText' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 
@@ -45,7 +45,7 @@ ClipboardService.SetText("Text to place in clipboard");
 ```cs
 var text = await ClipboardService.GetTextAsync();
 ```
-<sup><a href='/src/Tests/Snippets.cs#L41-L45' title='Snippet source file'>snippet source</a> | <a href='#snippet-GetTextAsync' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Tests/Snippets.cs#L39-L43' title='Snippet source file'>snippet source</a> | <a href='#snippet-GetTextAsync' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 
@@ -56,7 +56,7 @@ var text = await ClipboardService.GetTextAsync();
 ```cs
 var text = ClipboardService.GetText();
 ```
-<sup><a href='/src/Tests/Snippets.cs#L25-L29' title='Snippet source file'>snippet source</a> | <a href='#snippet-GetText' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Tests/Snippets.cs#L23-L27' title='Snippet source file'>snippet source</a> | <a href='#snippet-GetText' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 
@@ -67,7 +67,7 @@ var text = ClipboardService.GetText();
 ```cs
 ClipboardService.SetText("");
 ```
-<sup><a href='/src/Tests/Snippets.cs#L49-L51' title='Snippet source file'>snippet source</a> | <a href='#snippet-ClearClipboard' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Tests/Snippets.cs#L47-L49' title='Snippet source file'>snippet source</a> | <a href='#snippet-ClearClipboard' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 <!-- snippet: ClearClipboardAsync -->
@@ -75,7 +75,7 @@ ClipboardService.SetText("");
 ```cs
 await ClipboardService.SetTextAsync("");
 ```
-<sup><a href='/src/Tests/Snippets.cs#L54-L56' title='Snippet source file'>snippet source</a> | <a href='#snippet-ClearClipboardAsync' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Tests/Snippets.cs#L52-L54' title='Snippet source file'>snippet source</a> | <a href='#snippet-ClearClipboardAsync' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 
@@ -89,7 +89,7 @@ In addition to the above static API, there is an instance API exposed:
 Clipboard clipboard = new();
 clipboard.SetText("Text to place in clipboard");
 ```
-<sup><a href='/src/Tests/Snippets.cs#L15-L20' title='Snippet source file'>snippet source</a> | <a href='#snippet-SetTextInstance' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Tests/Snippets.cs#L13-L18' title='Snippet source file'>snippet source</a> | <a href='#snippet-SetTextInstance' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 
@@ -178,6 +178,26 @@ sudo apt-get install xsel
 ```
 
 xsel also needs a running X server. Containers and build agents usually do not have one, in which case it fails with `Can't open display`.
+
+
+### Bundling xsel
+
+To ship xsel with an app, instead of having it installed, place the xsel binary in the app directory and add that directory to `PATH` at startup:
+
+<!-- snippet: BundledXsel -->
+<a id='snippet-BundledXsel'></a>
+```cs
+var path = Environment.GetEnvironmentVariable("PATH");
+Environment.SetEnvironmentVariable(
+    "PATH",
+    $"{path}{Path.PathSeparator}{AppContext.BaseDirectory}");
+```
+<sup><a href='/src/Tests/Snippets.cs#L58-L65' title='Snippet source file'>snippet source</a> | <a href='#snippet-BundledXsel' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
+This only changes `PATH` for the current process and the processes it starts. The app directory is added last, so an installed xsel is used in preference to the bundled one.
+
+The bundled file must be executable (`chmod +x xsel`), and the X11 libraries that xsel depends on still need to be installed.
 
 
 ## Icon

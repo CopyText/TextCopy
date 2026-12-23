@@ -1,6 +1,4 @@
-﻿
-
-// ReSharper disable UnusedVariable
+﻿// ReSharper disable UnusedVariable
 
 class Snippets
 {
@@ -54,4 +52,16 @@ class Snippets
         #region ClearClipboardAsync
         await ClipboardService.SetTextAsync("");
         #endregion
+
+    static void BundledXsel()
+    {
+        #region BundledXsel
+
+        var path = Environment.GetEnvironmentVariable("PATH");
+        Environment.SetEnvironmentVariable(
+            "PATH",
+            $"{path}{Path.PathSeparator}{AppContext.BaseDirectory}");
+
+        #endregion
+    }
 }
