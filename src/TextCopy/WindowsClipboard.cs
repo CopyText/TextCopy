@@ -61,7 +61,7 @@ static partial class WindowsClipboard
         }
     }
 
-    static object exclusive = new();
+    static Lock exclusive = new();
 
     // An open clipboard belongs to the thread that opened it, and only that thread can close it.
     // Code after an await can run on another thread, so do not await between opening and closing.
@@ -185,6 +185,7 @@ static partial class WindowsClipboard
     // The clipboard must be open
     static void SetBytes(uint format, byte[] bytes)
     {
+        // ReSharper disable once RedundantCast
         var handle = GlobalAlloc(moveable, (UIntPtr) (uint) bytes.Length);
         if (handle == default)
         {

@@ -16,32 +16,20 @@ public class WindowsClipboardThreadTests
     // thread each time. That must not leave the clipboard open, since that blocks every other app.
     static async Task AssertClosesTheClipboard(Func<Task> action)
     {
-        using var busy = new ManualResetEventSlim();
-        using var release = new ManualResetEventSlim();
-        var other = new Thread(() =>
-        {
-            UseClipboardFromWindow(() =>
-            {
-                busy.Set();
-                release.Wait();
-            });
-        });
-        other.Start();
-        Assert.IsTrue(busy.Wait(TimeSpan.FromSeconds(10)), "Another app kept the clipboard open");
-
         using var context = new NewThreadContext();
         Task? task = null;
-        var caller = new Thread(() =>
+        using (new BusyClipboard())
         {
-            SynchronizationContext.SetSynchronizationContext(context);
-            task = action();
-        });
-        caller.Start();
-        caller.Join();
-        Assert.IsFalse(task!.IsCompleted);
+            var caller = new Thread(() =>
+            {
+                SynchronizationContext.SetSynchronizationContext(context);
+                task = action();
+            });
+            caller.Start();
+            caller.Join();
+            Assert.IsFalse(task!.IsCompleted);
+        }
 
-        release.Set();
-        other.Join();
         await task;
 
         var opened = false;
@@ -51,7 +39,7 @@ public class WindowsClipboardThreadTests
         Assert.IsTrue(opened, "The clipboard was left open");
     }
 
-    static bool UseClipboardFromWindow(Action action)
+    public static bool UseClipboardFromWindow(Action action)
     {
         var window = CreateWindowEx(0, "STATIC", null, 0, 0, 0, 0, 0, messageOnly, default, default, default);
         try

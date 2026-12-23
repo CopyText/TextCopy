@@ -25,9 +25,9 @@ public static partial class ClipboardService
     /// </summary>
     public static byte[]? GetImage() =>
         OnPlatform(
-            () => WindowsClipboard.GetImage(),
-            () => OsxClipboard.GetImage(),
-            () => LinuxClipboard.GetImage());
+            WindowsClipboard.GetImage,
+            OsxClipboard.GetImage,
+            LinuxClipboard.GetImage);
 
     /// <summary>
     /// Clears the Clipboard and then adds an image to it.

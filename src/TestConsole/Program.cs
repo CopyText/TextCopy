@@ -1,8 +1,4 @@
-﻿using System;
-using System.Threading.Tasks;
-using TextCopy;
-
-class Program
+﻿class Program
 {
     static async Task<int> Main()
     {
