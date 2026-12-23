@@ -1,7 +1,7 @@
 #if NETSTANDARD || NETFRAMEWORK || NET5_0_OR_GREATER
 using System.Runtime.InteropServices;
 
-static class OsxClipboard
+static partial class OsxClipboard
 {
     static IntPtr nsString = objc_getClass("NSString");
     static IntPtr nsPasteboard = objc_getClass("NSPasteboard");

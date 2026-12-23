@@ -1,6 +1,6 @@
 #if NETSTANDARD2_0 || NETFRAMEWORK
 
-static class LinuxClipboard
+static partial class LinuxClipboard
 {
     static bool isWsl;
 

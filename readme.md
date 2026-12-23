@@ -3,7 +3,7 @@
 [![Build status](https://github.com/CopyText/TextCopy/actions/workflows/build.yml/badge.svg)](https://github.com/CopyText/TextCopy/actions/workflows/build.yml)
 [![NuGet Status](https://img.shields.io/nuget/v/TextCopy.svg)](https://www.nuget.org/packages/TextCopy/)
 
-A cross platform package to copy text to and from the clipboard.
+A cross platform package to copy text, images, and files to and from the clipboard.
 
 **See [Milestones](../../milestones?state=closed) for release notes.**
 
@@ -60,6 +60,43 @@ var text = ClipboardService.GetText();
 <!-- endSnippet -->
 
 
+### Images
+
+<!-- snippet: ImageAsync -->
+<a id='snippet-ImageAsync'></a>
+```cs
+var png = File.ReadAllBytes("image.png");
+await ClipboardService.SetImageAsync(png);
+
+// null if the clipboard does not contain an image
+var image = await ClipboardService.GetImageAsync();
+```
+<sup><a href='/src/Tests/Snippets.cs#L48-L56' title='Snippet source file'>snippet source</a> | <a href='#snippet-ImageAsync' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
+Images are the contents of a PNG file. When another app has copied an image in a different format, it is converted to PNG on Windows, WSL, and macOS.
+
+There are also `SetImage` and `GetImage`.
+
+
+### Files
+
+<!-- snippet: FilesAsync -->
+<a id='snippet-FilesAsync'></a>
+```cs
+await ClipboardService.SetFilesAsync(["report.pdf", "data.csv"]);
+
+// Full paths. Empty if the clipboard does not contain any files.
+var paths = await ClipboardService.GetFilesAsync();
+```
+<sup><a href='/src/Tests/Snippets.cs#L61-L68' title='Snippet source file'>snippet source</a> | <a href='#snippet-FilesAsync' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
+This is the same as copying files in a file manager. The clipboard contains the paths, not the contents, so the files have to exist when they are pasted.
+
+There are also `SetFiles` and `GetFiles`.
+
+
 ## Clearing The Clipboard
 
 <!-- snippet: ClearClipboard -->
@@ -67,7 +104,7 @@ var text = ClipboardService.GetText();
 ```cs
 ClipboardService.SetText("");
 ```
-<sup><a href='/src/Tests/Snippets.cs#L47-L49' title='Snippet source file'>snippet source</a> | <a href='#snippet-ClearClipboard' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Tests/Snippets.cs#L72-L74' title='Snippet source file'>snippet source</a> | <a href='#snippet-ClearClipboard' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 <!-- snippet: ClearClipboardAsync -->
@@ -75,7 +112,7 @@ ClipboardService.SetText("");
 ```cs
 await ClipboardService.SetTextAsync("");
 ```
-<sup><a href='/src/Tests/Snippets.cs#L52-L54' title='Snippet source file'>snippet source</a> | <a href='#snippet-ClearClipboardAsync' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Tests/Snippets.cs#L77-L79' title='Snippet source file'>snippet source</a> | <a href='#snippet-ClearClipboardAsync' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 
@@ -121,6 +158,16 @@ There is also a `InjectMockClipboard` that injects an instance of `MockClipboard
  * Linux with Mono 5.20.1 and up
  * Blazor WebAssembly 6.0 and up
 
+|                    | Text        | Images       | Files        |
+|--------------------|-------------|--------------|--------------|
+| Windows            | Yes         | Yes          | Yes          |
+| macOS              | Yes         | Yes          | Yes          |
+| Linux              | Needs xsel  | Needs xclip  | Needs xclip  |
+| WSL                | Yes         | Yes          | Yes          |
+| Blazor WebAssembly | Async only  | Async only   | No           |
+
+Anything that is not supported throws a `NotSupportedException`. It is also marked with [UnsupportedOSPlatform](https://learn.microsoft.com/dotnet/api/system.runtime.versioning.unsupportedosplatformattribute), so a project that targets that platform gets the [CA1416](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1416) warning when it is compiled. For example, a Blazor WebAssembly project gets a warning for calling `GetFilesAsync` or `GetText`. This requires .NET 6 and up.
+
 
 ## Blazor WebAssembly
 
@@ -162,9 +209,11 @@ public partial class IndexModel :
 <sup><a href='/src/BlazorSample/Pages/IndexModel.cs#L9-L24' title='Snippet source file'>snippet source</a> | <a href='#snippet-Inject' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
-Use the async methods. The browser clipboard is asynchronous, so `GetText` and `SetText` throw a `NotSupportedException`.
+Use the async methods. The browser clipboard is asynchronous, so the others, for example `GetText` and `SetText`, throw a `NotSupportedException`. So do the methods for files, since a browser does not give a page access to file paths.
 
-Blazor support requires the browser APIs [clipboard.readText](https://caniuse.com/#feat=mdn-api_clipboard_readtext) and [clipboard.writeText](https://caniuse.com/#feat=mdn-api_clipboard_writetext).
+Blazor support requires the browser APIs [clipboard.readText](https://caniuse.com/#feat=mdn-api_clipboard_readtext) and [clipboard.writeText](https://caniuse.com/#feat=mdn-api_clipboard_writetext). Images require [clipboard.read](https://caniuse.com/#feat=mdn-api_clipboard_read) and [clipboard.write](https://caniuse.com/#feat=mdn-api_clipboard_write).
+
+Images also use a small JavaScript module, which is loaded from a `data:` URL. If the app has a [Content Security Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP), its `script-src` has to allow `data:`.
 
 Browsers only expose those APIs in a [secure context](https://developer.mozilla.org/en-US/docs/Web/Security/Secure_Contexts), so the app must be served over HTTPS. `localhost` also counts as secure, so an app that is published to a plain HTTP site can fail with a `JSException` even though it works in development.
 
@@ -184,13 +233,17 @@ As with Blazor WebAssembly, this requires a secure context.
 
 ## Linux
 
-Linux uses [xsel](https://github.com/kfish/xsel) to access the clipboard. As such it needs to be installed and callable. For example, on Debian or Ubuntu:
+Linux uses [xsel](https://github.com/kfish/xsel) for text. It does not support anything else, so images and files use [xclip](https://github.com/astrand/xclip). Each only needs to be installed if it is used. For example, on Debian or Ubuntu:
 
 ```
-sudo apt-get install xsel
+sudo apt-get install xsel xclip
 ```
 
-xsel also needs a running X server. Containers and build agents usually do not have one, in which case it fails with `Can't open display`.
+Both also need a running X server. Containers and build agents usually do not have one, in which case they fail with `Can't open display`.
+
+Files are placed on the clipboard as a `text/uri-list`. Some file managers only paste files that are in their own format.
+
+WSL uses the Windows clipboard, through PowerShell, so it does not need either of them. It converts file paths between Linux and Windows, which requires the files to exist.
 
 
 ### Bundling xsel
@@ -205,7 +258,7 @@ Environment.SetEnvironmentVariable(
     "PATH",
     $"{path}{Path.PathSeparator}{AppContext.BaseDirectory}");
 ```
-<sup><a href='/src/Tests/Snippets.cs#L58-L65' title='Snippet source file'>snippet source</a> | <a href='#snippet-BundledXsel' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Tests/Snippets.cs#L83-L90' title='Snippet source file'>snippet source</a> | <a href='#snippet-BundledXsel' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 This only changes `PATH` for the current process and the processes it starts. The app directory is added last, so an installed xsel is used in preference to the bundled one.

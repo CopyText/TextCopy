@@ -6,7 +6,7 @@
     <NoWarn>NU1608</NoWarn>
     <AssemblyVersion>1.0.0</AssemblyVersion>
     <PackageTags>Clipboard, Copy</PackageTags>
-    <Description>A cross platform package to copy text to the clipboard.</Description>
+    <Description>A cross platform package to copy text, images, and files to and from the clipboard.</Description>
     <ResolveAssemblyReferencesSilent>true</ResolveAssemblyReferencesSilent>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>

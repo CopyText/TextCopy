@@ -1,23 +1,13 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 
-static class WindowsClipboard
+static partial class WindowsClipboard
 {
-    public static async Task SetTextAsync(string text, Cancel cancellation)
-    {
-        for (var attempt = 1; !TryUseClipboard(attempt, () => InnerSet(text)); attempt++)
-        {
-            await Task.Delay(RetryDelay(attempt), cancellation);
-        }
-    }
+    public static Task SetTextAsync(string text, Cancel cancellation) =>
+        UseClipboardAsync(() => InnerSet(text), cancellation);
 
-    public static void SetText(string text)
-    {
-        for (var attempt = 1; !TryUseClipboard(attempt, () => InnerSet(text)); attempt++)
-        {
-            Thread.Sleep(RetryDelay(attempt));
-        }
-    }
+    public static void SetText(string text) =>
+        UseClipboard(() => InnerSet(text));
 
     static void InnerSet(string text)
     {
@@ -52,6 +42,24 @@ static class WindowsClipboard
     // 2, 4, 8 and so on up to 100 ms, for a total of about a second
     static int RetryDelay(int attempt) =>
         Math.Min(1 << attempt, 100);
+
+    // The action must close the clipboard
+    static async Task UseClipboardAsync(Action action, Cancel cancellation)
+    {
+        for (var attempt = 1; !TryUseClipboard(attempt, action); attempt++)
+        {
+            await Task.Delay(RetryDelay(attempt), cancellation);
+        }
+    }
+
+    // The action must close the clipboard
+    static void UseClipboard(Action action)
+    {
+        for (var attempt = 1; !TryUseClipboard(attempt, action); attempt++)
+        {
+            Thread.Sleep(RetryDelay(attempt));
+        }
+    }
 
     static object exclusive = new();
 
@@ -91,22 +99,14 @@ static class WindowsClipboard
     public static async Task<string?> GetTextAsync(Cancel cancellation)
     {
         string? text = null;
-        for (var attempt = 1; !TryUseClipboard(attempt, () => text = InnerGet()); attempt++)
-        {
-            await Task.Delay(RetryDelay(attempt), cancellation);
-        }
-
+        await UseClipboardAsync(() => text = InnerGet(), cancellation);
         return text;
     }
 
     public static string? GetText()
     {
         string? text = null;
-        for (var attempt = 1; !TryUseClipboard(attempt, () => text = InnerGet()); attempt++)
-        {
-            Thread.Sleep(RetryDelay(attempt));
-        }
-
+        UseClipboard(() => text = InnerGet());
         return text;
     }
 
@@ -154,6 +154,79 @@ static class WindowsClipboard
             CloseClipboard();
         }
     }
+
+    // The clipboard must be open
+    static byte[]? GetBytes(uint format)
+    {
+        var handle = GetClipboardData(format);
+        if (handle == default)
+        {
+            return null;
+        }
+
+        var pointer = GlobalLock(handle);
+        if (pointer == default)
+        {
+            return null;
+        }
+
+        try
+        {
+            var bytes = new byte[GlobalSize(handle)];
+            Marshal.Copy(pointer, bytes, 0, bytes.Length);
+            return bytes;
+        }
+        finally
+        {
+            GlobalUnlock(handle);
+        }
+    }
+
+    // The clipboard must be open
+    static void SetBytes(uint format, byte[] bytes)
+    {
+        var handle = GlobalAlloc(moveable, (UIntPtr) (uint) bytes.Length);
+        if (handle == default)
+        {
+            ThrowWin32();
+        }
+
+        try
+        {
+            var pointer = GlobalLock(handle);
+            if (pointer == default)
+            {
+                ThrowWin32();
+            }
+
+            Marshal.Copy(bytes, 0, pointer, bytes.Length);
+            GlobalUnlock(handle);
+
+            if (SetClipboardData(format, handle) == default)
+            {
+                ThrowWin32();
+            }
+
+            // The clipboard owns the memory now
+            handle = default;
+        }
+        finally
+        {
+            if (handle != default)
+            {
+                GlobalFree(handle);
+            }
+        }
+    }
+
+    // SetClipboardData requires this kind of memory
+    const uint moveable = 2;
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern IntPtr GlobalAlloc(uint flags, UIntPtr bytes);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern IntPtr GlobalFree(IntPtr handle);
 
     const uint cfUnicodeText = 13;
 

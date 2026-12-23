@@ -43,6 +43,31 @@ class Snippets
         #endregion
     }
 
+    static async Task ImageAsync()
+    {
+        #region ImageAsync
+
+        var png = File.ReadAllBytes("image.png");
+        await ClipboardService.SetImageAsync(png);
+
+        // null if the clipboard does not contain an image
+        var image = await ClipboardService.GetImageAsync();
+
+        #endregion
+    }
+
+    static async Task FilesAsync()
+    {
+        #region FilesAsync
+
+        await ClipboardService.SetFilesAsync(["report.pdf", "data.csv"]);
+
+        // Full paths. Empty if the clipboard does not contain any files.
+        var paths = await ClipboardService.GetFilesAsync();
+
+        #endregion
+    }
+
     static void ClearClipboard() =>
         #region ClearClipboard
         ClipboardService.SetText("");

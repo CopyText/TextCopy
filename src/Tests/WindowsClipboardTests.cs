@@ -48,7 +48,30 @@ public class WindowsClipboardTests
         Assert.AreEqual("", ClipboardService.GetText());
     }
 
-    static void SetUnicodeTextBytes(byte[] bytes)
+    static void SetUnicodeTextBytes(byte[] bytes) =>
+        SetBytes(unicodeText, bytes);
+
+    public static byte[] GetBytes(uint format)
+    {
+        WaitToOpenClipboard();
+        try
+        {
+            var handle = GetClipboardData(format);
+            ThrowIfFalse(handle != IntPtr.Zero);
+            var pointer = GlobalLock(handle);
+            ThrowIfFalse(pointer != IntPtr.Zero);
+            var bytes = new byte[(int) GlobalSize(handle)];
+            Marshal.Copy(pointer, bytes, 0, bytes.Length);
+            GlobalUnlock(handle);
+            return bytes;
+        }
+        finally
+        {
+            CloseClipboard();
+        }
+    }
+
+    public static void SetBytes(uint format, byte[] bytes)
     {
         WaitToOpenClipboard();
         try
@@ -62,7 +85,7 @@ public class WindowsClipboardTests
             Marshal.Copy(bytes, 0, pointer, bytes.Length);
             GlobalUnlock(handle);
 
-            ThrowIfFalse(SetClipboardData(unicodeText, handle) != IntPtr.Zero);
+            ThrowIfFalse(SetClipboardData(format, handle) != IntPtr.Zero);
         }
         finally
         {
@@ -95,7 +118,13 @@ public class WindowsClipboardTests
     static extern IntPtr SetClipboardData(uint format, IntPtr data);
 
     [DllImport("user32.dll", SetLastError = true)]
+    static extern IntPtr GetClipboardData(uint format);
+
+    [DllImport("user32.dll", SetLastError = true)]
     static extern bool CloseClipboard();
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern UIntPtr GlobalSize(IntPtr handle);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     static extern IntPtr GlobalAlloc(uint flags, UIntPtr bytes);

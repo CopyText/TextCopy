@@ -7,4 +7,12 @@
         <button type="button" class="btn btn-primary" @onclick="CopyTextToClipboard">Copy</button>
         <button type="button" class="btn btn-primary" @onclick="ReadTextFromClipboard">Read</button>
     </div>
+    <div class="card-body border-dark">
+        <button type="button" class="btn btn-primary" @onclick="CopyImageToClipboard">Copy image</button>
+        <button type="button" class="btn btn-primary" @onclick="ReadImageFromClipboard">Read image</button>
+        @if (ImageSource != null)
+        {
+            <img src="@ImageSource" alt="The image on the clipboard" width="90" />
+        }
+    </div>
 </div>

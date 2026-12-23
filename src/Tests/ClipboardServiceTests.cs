@@ -36,7 +36,7 @@ public class ClipboardServiceTests
     }
 
     [Test]
-    public void AlreadyCancelled()
+    public async Task AlreadyCancelled()
     {
         ClipboardService.SetText("Before");
 
@@ -44,8 +44,8 @@ public class ClipboardServiceTests
         source.Cancel();
         var token = source.Token;
 
-        Assert.ThrowsAsync<TaskCanceledException>(() => ClipboardService.SetTextAsync("After", token));
-        Assert.ThrowsAsync<TaskCanceledException>(() => ClipboardService.GetTextAsync(token));
+        await Assert.ThrowsAsync<TaskCanceledException>(() => ClipboardService.SetTextAsync("After", token));
+        await Assert.ThrowsAsync<TaskCanceledException>(() => ClipboardService.GetTextAsync(token));
 
         Assert.AreEqual("Before", ClipboardService.GetText());
     }

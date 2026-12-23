@@ -1,6 +1,6 @@
 #if NETSTANDARD2_1 || NET5_0_OR_GREATER
 
-static class LinuxClipboard
+static partial class LinuxClipboard
 {
     static bool isWsl;
 
