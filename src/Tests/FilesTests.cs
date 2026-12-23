@@ -106,7 +106,7 @@ public class FilesTests
     public async Task AlreadyCancelled()
     {
         ClipboardService.SetText("Before");
-        var token = new CancellationToken(true);
+        var token = new Cancel(true);
         var path = CreateFile("simple.txt");
 
         await Assert.ThrowsAsync<TaskCanceledException>(() => ClipboardService.SetFilesAsync([path], token));

@@ -26,7 +26,7 @@ public class ClipboardServiceTests
     public async Task PassesCancellationToken()
     {
         // A token that is never cancelled must not interfere with normal operation.
-        using var source = new CancellationTokenSource();
+        using var source = new CancelSource();
         var token = source.Token;
 
         await ClipboardService.SetTextAsync("Foo", token);
@@ -40,7 +40,7 @@ public class ClipboardServiceTests
     {
         ClipboardService.SetText("Before");
 
-        using var source = new CancellationTokenSource();
+        using var source = new CancelSource();
         source.Cancel();
         var token = source.Token;
 

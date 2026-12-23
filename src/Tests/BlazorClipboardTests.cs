@@ -18,7 +18,7 @@ public class BlazorClipboardTests
     {
         var runtime = new FakeRuntime();
         var clipboard = new BlazorClipboard(runtime);
-        using var source = new CancellationTokenSource();
+        using var source = new CancelSource();
 
         await clipboard.SetTextAsync("Foo", source.Token);
         Assert.AreEqual(source.Token, runtime.Token);
@@ -72,7 +72,7 @@ public class BlazorClipboardTests
     {
         public string? Text { get; private set; }
         public byte[]? Image { get; private set; }
-        public CancellationToken? Token { get; set; }
+        public Cancel? Token { get; set; }
         bool imported;
 
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? arguments)
@@ -100,7 +100,7 @@ public class BlazorClipboardTests
             }
         }
 
-        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellation, object?[]? arguments)
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, Cancel cancellation, object?[]? arguments)
         {
             Token = cancellation;
             return InvokeAsync<TValue>(identifier, arguments);

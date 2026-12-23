@@ -72,7 +72,7 @@ public class WindowsClipboardBusyTests
 
     [Test]
     public Task CancelGetText() =>
-        AssertCancels(_ => ClipboardService.GetTextAsync(_));
+        AssertCancels(ClipboardService.GetTextAsync);
 
     [Test]
     public Task CancelSetImage() =>
@@ -80,7 +80,7 @@ public class WindowsClipboardBusyTests
 
     [Test]
     public Task CancelGetImage() =>
-        AssertCancels(_ => ClipboardService.GetImageAsync(_));
+        AssertCancels(ClipboardService.GetImageAsync);
 
     [Test]
     public Task CancelSetFiles() =>
@@ -88,16 +88,16 @@ public class WindowsClipboardBusyTests
 
     [Test]
     public Task CancelGetFiles() =>
-        AssertCancels(_ => ClipboardService.GetFilesAsync(_));
+        AssertCancels(ClipboardService.GetFilesAsync);
 
     // Cancels part way through, while the call is waiting for the clipboard
-    static async Task AssertCancels(Func<CancellationToken, Task> action)
+    static async Task AssertCancels(Func<Cancel, Task> action)
     {
         ClipboardService.SetText("Before");
 
         using (new BusyClipboard())
         {
-            using var source = new CancellationTokenSource();
+            using var source = new CancelSource();
             var task = action(source.Token);
             Assert.IsFalse(task.IsCompleted);
 

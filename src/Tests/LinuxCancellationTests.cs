@@ -9,7 +9,7 @@ public class LinuxCancellationTests
         {
             ClipboardService.SetText("Before");
 
-            using var source = new CancellationTokenSource();
+            using var source = new CancelSource();
             var task = ClipboardService.SetTextAsync("After", source.Token);
             await Task.Delay(i % 5);
             source.Cancel();

@@ -67,7 +67,7 @@ public class ImageTests
     public async Task AlreadyCancelled()
     {
         ClipboardService.SetText("Before");
-        var token = new CancellationToken(true);
+        var token = new Cancel(true);
 
         await Assert.ThrowsAsync<TaskCanceledException>(() => ClipboardService.SetImageAsync(Png, token));
         await Assert.ThrowsAsync<TaskCanceledException>(() => ClipboardService.GetImageAsync(token));
