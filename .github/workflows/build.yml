@@ -79,7 +79,8 @@ jobs:
 
   # The build job only covers Windows, so this runs the same tests against the macOS pasteboard.
   test-macos:
-    runs-on: macos-latest
+    # Not macos-latest, which is arm64. Those runners are often at capacity, which fails the build.
+    runs-on: macos-26-intel
     timeout-minutes: 30
     steps:
       - name: Checkout
