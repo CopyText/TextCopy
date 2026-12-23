@@ -27,11 +27,11 @@ static class LinuxClipboard
 
             if (isWsl)
             {
-                BashRunner.Run($"clip.exe < {tempFileName}");
+                BashRunner.Run($"clip.exe < {BashRunner.Quote(tempFileName)}");
             }
             else
             {
-                BashRunner.Run($"xsel -i --clipboard < {tempFileName}");
+                BashRunner.Run($"xsel -i --clipboard < {BashRunner.Quote(tempFileName)}");
             }
         }
         finally
@@ -48,11 +48,11 @@ static class LinuxClipboard
 
             if (isWsl)
             {
-                await BashRunner.RunAsync($"clip.exe < {tempFileName}", cancellation);
+                await BashRunner.RunAsync($"clip.exe < {BashRunner.Quote(tempFileName)}", cancellation);
             }
             else
             {
-                await BashRunner.RunAsync($"xsel -i --clipboard < {tempFileName}", cancellation);
+                await BashRunner.RunAsync($"xsel -i --clipboard < {BashRunner.Quote(tempFileName)}", cancellation);
             }
         }
         finally
@@ -93,11 +93,11 @@ static class LinuxClipboard
     {
         if (isWsl)
         {
-            BashRunner.Run($"powershell.exe -NoProfile Get-Clipboard  > {tempFileName}");
+            BashRunner.Run($"powershell.exe -NoProfile Get-Clipboard  > {BashRunner.Quote(tempFileName)}");
         }
         else
         {
-            BashRunner.Run($"xsel -o --clipboard  > {tempFileName}");
+            BashRunner.Run($"xsel -o --clipboard  > {BashRunner.Quote(tempFileName)}");
         }
     }
 
@@ -105,11 +105,11 @@ static class LinuxClipboard
     {
         if (isWsl)
         {
-            await BashRunner.RunAsync($"powershell.exe -NoProfile Get-Clipboard  > {tempFileName}", cancellation);
+            await BashRunner.RunAsync($"powershell.exe -NoProfile Get-Clipboard  > {BashRunner.Quote(tempFileName)}", cancellation);
         }
         else
         {
-            await BashRunner.RunAsync($"xsel -o --clipboard  > {tempFileName}", cancellation);
+            await BashRunner.RunAsync($"xsel -o --clipboard  > {BashRunner.Quote(tempFileName)}", cancellation);
         }
     }
 }

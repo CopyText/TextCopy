@@ -38,6 +38,10 @@ Error: {errorBuilder}";
         return GetResult(process, arguments, outputBuilder, errorBuilder);
     }
 
+    // Without quotes bash splits a path that contains a space, for example when TMPDIR has one
+    public static string Quote(string path) =>
+        $"'{path.Replace("'", @"'\''")}'";
+
     static Process StartBash(string arguments, out StringBuilder outputBuilder, out StringBuilder errorBuilder)
     {
         var output = new StringBuilder();
