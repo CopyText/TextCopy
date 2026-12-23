@@ -16,7 +16,7 @@ public class MockClipboard : IClipboard
         Task.CompletedTask;
 
     /// <inheritdoc />
-    public void SetText(string text)
+    public virtual void SetText(string text)
     {
     }
 }
