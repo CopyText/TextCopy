@@ -149,14 +149,11 @@ There is also a `InjectMockClipboard` that injects an instance of `MockClipboard
 
 ## Supported on
 
- * Windows with .NET Framework 4.6.1 and up
- * Windows with .NET Core 2.0 and up
- * Windows with Mono 5.0 and up
- * OSX with .NET Core 2.0 and up
- * OSX with Mono 5.20.1 and up
- * Linux with .NET Core 2.0 and up
- * Linux with Mono 5.20.1 and up
- * Blazor WebAssembly 6.0 and up
+ * .NET Framework 4.6.2 and up, on Windows
+ * .NET 10 and up, on Windows, macOS, Linux, and WSL
+ * Blazor WebAssembly 10.0 and up
+
+The package also targets .NET Standard 2.0 and 2.1, so it can be used from older versions of .NET and from Mono, but those are not tested. Blazor WebAssembly does not work on older versions.
 
 |                    | Text        | Images       | Files        |
 |--------------------|-------------|--------------|--------------|
@@ -166,7 +163,9 @@ There is also a `InjectMockClipboard` that injects an instance of `MockClipboard
 | WSL                | Yes         | Yes          | Yes          |
 | Blazor WebAssembly | Async only  | Async only   | No           |
 
-Anything that is not supported throws a `NotSupportedException`. It is also marked with [UnsupportedOSPlatform](https://learn.microsoft.com/dotnet/api/system.runtime.versioning.unsupportedosplatformattribute), so a project that targets that platform gets the [CA1416](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1416) warning when it is compiled. For example, a Blazor WebAssembly project gets a warning for calling `GetFilesAsync` or `GetText`. This requires .NET 6 and up.
+On Blazor WebAssembly, the methods of an injected `IClipboard` that are not supported throw a `NotSupportedException`. The static `ClipboardService`, and the `Clipboard` class that wraps it, throw a `TypeInitializationException` on any platform that is not supported.
+
+Anything that is not supported is also marked with [UnsupportedOSPlatform](https://learn.microsoft.com/dotnet/api/system.runtime.versioning.unsupportedosplatformattribute), so a project that targets that platform gets the [CA1416](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1416) warning when it is compiled. For example, a Blazor WebAssembly project gets a warning for calling `GetFilesAsync` or `GetText`.
 
 
 ## Blazor WebAssembly
