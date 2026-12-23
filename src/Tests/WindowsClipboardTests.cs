@@ -18,6 +18,16 @@ public class WindowsClipboardTests
     }
 
     [Test]
+    public void NoText()
+    {
+        ThrowIfFalse(OpenClipboard(IntPtr.Zero));
+        ThrowIfFalse(EmptyClipboard());
+        ThrowIfFalse(CloseClipboard());
+
+        Assert.IsNull(ClipboardService.GetText());
+    }
+
+    [Test]
     public void TextAfterNullIsKept()
     {
         ClipboardService.SetText("Foo\0Bar");

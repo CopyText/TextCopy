@@ -5,22 +5,18 @@ static class WindowsClipboard
 {
     public static async Task SetTextAsync(string text, Cancel cancellation)
     {
-        for (var attempt = 1; !TryOpenClipboard(attempt); attempt++)
+        for (var attempt = 1; !TryUseClipboard(attempt, () => InnerSet(text)); attempt++)
         {
             await Task.Delay(retryDelay, cancellation);
         }
-
-        InnerSet(text);
     }
 
     public static void SetText(string text)
     {
-        for (var attempt = 1; !TryOpenClipboard(attempt); attempt++)
+        for (var attempt = 1; !TryUseClipboard(attempt, () => InnerSet(text)); attempt++)
         {
             Thread.Sleep(retryDelay);
         }
-
-        InnerSet(text);
     }
 
     static void InnerSet(string text)
@@ -53,51 +49,61 @@ static class WindowsClipboard
     const int maxAttempts = 10;
     const int retryDelay = 100;
 
+    static object exclusive = new();
+
     // An open clipboard belongs to the thread that opened it, and only that thread can close it.
     // Code after an await can run on another thread, so do not await between opening and closing.
-    static bool TryOpenClipboard(int attempt)
+    // The action must close the clipboard.
+    static bool TryUseClipboard(int attempt, Action action)
     {
-        if (OpenClipboard(default))
+        // So that threads in this process queue here, rather than using up their attempts on each other
+        lock (exclusive)
         {
-            return true;
-        }
+            // Windows only keeps out callers with a different window. Two callers that both pass no
+            // window can have the clipboard open together, and then free memory the other is using.
+            var window = CreateWindowEx(0, "STATIC", null, 0, 0, 0, 0, 0, messageOnly, default, default, default);
+            try
+            {
+                if (OpenClipboard(window))
+                {
+                    action();
+                    return true;
+                }
 
-        if (attempt == maxAttempts)
-        {
-            ThrowWin32();
-        }
+                if (attempt == maxAttempts)
+                {
+                    ThrowWin32();
+                }
 
-        return false;
+                return false;
+            }
+            finally
+            {
+                DestroyWindow(window);
+            }
+        }
     }
 
     public static async Task<string?> GetTextAsync(Cancel cancellation)
     {
-        if (!IsClipboardFormatAvailable(cfUnicodeText))
-        {
-            return null;
-        }
-
-        for (var attempt = 1; !TryOpenClipboard(attempt); attempt++)
+        string? text = null;
+        for (var attempt = 1; !TryUseClipboard(attempt, () => text = InnerGet()); attempt++)
         {
             await Task.Delay(retryDelay, cancellation);
         }
 
-        return InnerGet();
+        return text;
     }
 
     public static string? GetText()
     {
-        if (!IsClipboardFormatAvailable(cfUnicodeText))
-        {
-            return null;
-        }
-
-        for (var attempt = 1; !TryOpenClipboard(attempt); attempt++)
+        string? text = null;
+        for (var attempt = 1; !TryUseClipboard(attempt, () => text = InnerGet()); attempt++)
         {
             Thread.Sleep(retryDelay);
         }
 
-        return InnerGet();
+        return text;
     }
 
     static string? InnerGet()
@@ -107,6 +113,8 @@ static class WindowsClipboard
         IntPtr pointer = default;
         try
         {
+            // Only checked once the clipboard is open, since another app that is part way through
+            // replacing the text has already removed the old text
             handle = GetClipboardData(cfUnicodeText);
             if (handle == default)
             {
@@ -148,9 +156,15 @@ static class WindowsClipboard
     static void ThrowWin32() =>
         throw new Win32Exception(Marshal.GetLastWin32Error());
 
-    [DllImport("User32.dll", SetLastError = true)]
+    // HWND_MESSAGE: the window is never shown, and gets no broadcast messages
+    static IntPtr messageOnly = new(-3);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    static extern IntPtr CreateWindowEx(uint extendedStyle, string className, string? windowName, uint style, int x, int y, int width, int height, IntPtr parent, IntPtr menu, IntPtr instance, IntPtr parameter);
+
+    [DllImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    static extern bool IsClipboardFormatAvailable(uint format);
+    static extern bool DestroyWindow(IntPtr window);
 
     [DllImport("User32.dll", SetLastError = true)]
     static extern IntPtr GetClipboardData(uint uFormat);
