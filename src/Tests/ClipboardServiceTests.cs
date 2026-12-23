@@ -10,6 +10,17 @@ public class ClipboardServiceTests
     }
 
     [Test]
+    public void NullText()
+    {
+        ClipboardService.SetText("Before");
+
+        Assert.Throws<ArgumentNullException>(() => ClipboardService.SetText(null!));
+        Assert.Throws<ArgumentNullException>(() => ClipboardService.SetTextAsync(null!));
+
+        Assert.AreEqual("Before", ClipboardService.GetText());
+    }
+
+    [Test]
     public async Task PassesCancellationToken()
     {
         // A token that is never cancelled must not interfere with normal operation.
