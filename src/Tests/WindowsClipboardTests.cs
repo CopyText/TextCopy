@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
-using TextCopy;
 
 [Platform("Win")]
 public class WindowsClipboardTests

@@ -1,6 +1,3 @@
-using System.Runtime.InteropServices;
-using TextCopy;
-
 public class ClipboardServiceTests
 {
     [Test]

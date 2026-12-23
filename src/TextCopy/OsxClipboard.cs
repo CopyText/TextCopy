@@ -1,4 +1,4 @@
-#if (NETSTANDARD || NETFRAMEWORK || NET5_0_OR_GREATER)
+#if NETSTANDARD || NETFRAMEWORK || NET5_0_OR_GREATER
 using System.Runtime.InteropServices;
 
 static class OsxClipboard

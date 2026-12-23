@@ -1,6 +1,4 @@
-﻿using TextCopy;
-
-[TestFixture]
+﻿[TestFixture]
 public class ClipboardTests
 {
     [Test]

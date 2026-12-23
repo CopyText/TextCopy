@@ -1,4 +1,4 @@
-﻿using TextCopy;
+﻿
 
 // ReSharper disable UnusedVariable
 

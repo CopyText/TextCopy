@@ -1,6 +1,4 @@
 #if NET
-using TextCopy;
-
 [Platform("Linux")]
 public class LinuxClipboardTests
 {
